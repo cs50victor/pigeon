@@ -5,16 +5,21 @@ on:
       version:
         type: string
         required: true
+      image:
+        type: string
+        default: ""
       candidate:
         type: boolean
         default: false
 permissions:
   contents: read
+  packages: read
 jobs:
   compatibility:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      PIGEON_IMAGE: ${{ inputs.image }}
       PIGEON_URL: http://127.0.0.1:8080
       PIGEON_ADMIN_TOKEN: pigeon-integration-admin-token-for-tests-only
       CODEX_CANDIDATE: ${{ inputs.candidate && '1' || '0' }}
@@ -25,9 +30,14 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .cache/codex-binaries
-          key: codex-binary-${{ runner.os }}-${{ inputs.version }}-${{ hashFiles('tests/compat/binaries.json') }}
-      - name: Start disposable server and PostgreSQL
-        run: docker compose up -d --build --wait
+          key: codex-binary-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ hashFiles('tests/compat/binaries.json') }}
+      - name: Authenticate for GHCR images
+        if: inputs.image != ''
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+      - name: Start selected image or bootstrap candidate with PostgreSQL
+        run: scripts/start_compat.sh
       - name: Exercise released native tools and HTTP edge cases
         env:
           CODEX_VERSION: ${{ inputs.version }}

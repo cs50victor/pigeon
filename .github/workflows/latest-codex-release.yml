@@ -5,22 +5,67 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  packages: read
+concurrency:
+  group: latest-codex-release
+  cancel-in-progress: false
 jobs:
   resolve:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.release.outputs.version }}
+      version: ${{ steps.release.outputs.codex_version }}
+      image: ${{ steps.release.outputs.image }}
+      needed: ${{ steps.release.outputs.needed }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
       - id: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$(gh api repos/openai/codex/releases/latest --jq .tag_name)
-          [[ "$tag" =~ ^rust-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Unexpected stable release: $tag" >&2; exit 1; }
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-  real-client:
+        run: uv run --python 3.12 scripts/releases.py resolve
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-context
+          include-hidden-files: true
+          path: .cache/release-context.json
+  compatibility:
     needs: resolve
+    if: needs.resolve.outputs.needed == 'true'
     uses: ./.github/workflows/codex-compatibility.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
+      image: ${{ needs.resolve.outputs.image }}
       candidate: true
+  report:
+    needs: [resolve, compatibility]
+    if: always() && needs.resolve.result == 'success' && needs.resolve.outputs.needed == 'true' && needs.compatibility.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-context
+          path: .cache
+      - uses: actions/download-artifact@v4
+        if: needs.compatibility.result == 'success'
+        with:
+          name: native-runtime-logs-${{ needs.resolve.outputs.version }}
+          path: .cache/runtime-evidence
+      - name: Open a review PR or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.compatibility.result }}
+          CODEX_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          if [[ "$RESULT" == success ]]; then
+            uv run --python 3.12 scripts/releases.py report --result success --publish \
+              --verified ".cache/runtime-evidence/.cache/codex-binaries/$CODEX_VERSION/x86_64-unknown-linux-musl/verified.json"
+          else
+            uv run --python 3.12 scripts/releases.py report --result failure --publish
+          fi

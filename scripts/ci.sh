@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 case "${1:-}" in
   tools)
     uv run --python 3.12 tests/check_tools.py
+    uv run --python 3.12 tests/test_releases.py
+    uv run --python 3.12 scripts/releases.py validate
     ;;
   static)
     cargo fmt --all -- --check

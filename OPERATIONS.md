@@ -1,6 +1,6 @@
 # Running Pigeon
 
-Pigeon implements the native Codex v0.171.0 and v0.172.0 remote message-board protocol. Run
+The compatibility baseline is Codex v0.172.0. See [verified image/client pairs](COMPATIBILITY.md). Run
 one active Pigeon server per database: live notifications stay in that process.
 
 ## Local PostgreSQL
@@ -108,18 +108,28 @@ checks, actual Codex-client tests, intentional breakage tests, and populated
 database upgrade harness. Upstream changes require review and a compatibility
 run; they never deploy a new server automatically.
 
-| Pigeon source version | Verified Codex clients | Database path |
-| --- | --- | --- |
-| 0.1.0 | v0.171.0 | Fresh installation, migration 0001 |
-| 0.1.1 | v0.171.0, v0.172.0 | Fresh installation or populated 0.1.0 database, migration 0001 |
+Codex 0.172.0 is the minimum supported release. Every newly supported release is
+added to the backward CI matrix in `tests/compat/pins.json`; it must remain there.
+The previous Pigeon source revision in that file is an image-upgrade fixture,
+not a Codex source pin or a published-image compatibility claim.
 
-These are tested source versions, not claims of published image releases.
-`tests/compat/pins.json` records exact client revisions and the previous Pigeon
-implementation commit used to build the upgrade-test image.
+For a new image, update the Cargo package version and lockfile in a reviewed PR,
+then run **Publish Pigeon image** from main after merging. The workflow runs all
+gates and tests the exact image before publishing `ghcr.io/cs50victor/pigeon:vVERSION`.
+It attaches `release.json` with the immutable digest and test evidence to the
+GitHub release. Deploy by digest for reproducibility. If publication fails after
+reserving the version tag, investigate the run and use a new version; do not move
+an existing image tag. Make the GHCR package public separately if anonymous pulls
+are desired; a public repository does not automatically make its package public.
 
-Codex v0.172.0 leaves the remote client and shared wire types unchanged. Its host
-change routes local MCP notifications through response injection; remote mode
-continues using native delivery. Neither an HTTP change nor a database migration
-is needed for this update. CI still exercises both actual clients. A separate,
-disposable image embeds a test-only migration to verify pending migrations on
-populated data, overlapping migration starts, and refusal by an older image.
+**Latest Codex release** runs on weekdays or manually. Passing results open a PR
+updating the compatibility table and binary checksums. A failed check creates or
+updates an issue with the test run; it neither removes prior support nor releases
+another image. New exposed board capabilities need test coverage and review.
+A bootstrap candidate can establish a future backward-test pin but cannot claim
+published-image support. A new Codex release that passes the current published
+image needs only a reviewed compatibility record, not another Docker release.
+
+The image-upgrade suite also embeds a test-only migration in a disposable image
+to verify pending migrations on populated data, overlapping migration starts,
+and refusal by an older image. That fixture never ships in the normal image.
