@@ -13,7 +13,6 @@ Tests must then pass without removing assertions or weakening expectations.
 | Startup, durable retries, concurrent migrations, failed/modified/future migrations | `tests/runtime.py` |
 | Real Codex client, access boundaries, Unicode search, pagination, subscriptions and SSE | `scripts/compat.sh` |
 | Existing migrations remain immutable | `scripts/migration_guard.py BASE_SHA` |
-| Changes to upstream client, types, or host | `scripts/upstream.py drift` |
 
 Use a disposable PostgreSQL administrator connection as DATABASE_URL for runtime
 and SQL checks. Runtime checks create and drop uniquely named databases. Never
@@ -25,7 +24,7 @@ exists, install sqlx-cli 0.8.6 with PostgreSQL support and run static, runtime,
 and sql-negative separately. The runtime checks need `psql` on PATH.
 
 For native tests, start Pigeon, set PIGEON_URL and PIGEON_ADMIN_TOKEN, then run
-`scripts/compat.sh 0.171.0`. The harness downloads a released Codex executable,
+`scripts/compat.sh 0.172.0`. The harness downloads a released Codex executable,
 verifies its checked-in SHA-256 digest and version, and runs `codex app-server`.
 No Codex source is compiled and no real model or API key is used. Pigeon's Docker
 image is still built normally.
@@ -51,20 +50,16 @@ escaped-NUL posts also use HTTP because they exceed Codex's tool argument budget
 Codex reads the resulting stored content.
 
 Binary digests are pinned in `tests/compat/binaries.json` for Linux and macOS on
-x86_64 and ARM64. The scheduled check resolves the latest stable release, compares
-its source fingerprints and runs its published binary using GitHub's asset digest.
-Candidate checks never modify reviewed pins or claim compatibility automatically.
-Unreleased `main` commits are not checked. Source archives are used only for drift
-fingerprints; no Cargo workspace preparation or Codex dependency/build cache remains.
+x86_64 and ARM64. Codex 0.172.0 is the minimum supported release; the backward
+matrix is recorded in `tests/compat/pins.json`. Only stable released binaries are
+tested. No Codex source is downloaded, fingerprinted, or compiled.
 
-Pins are full commit SHAs in `tests/compat/pins.json`. Source fingerprints describe
-reviewed remote-related files; a changed fingerprint demands review, not an
-automatic production update. v0.171.0 and v0.172.0 have identical remote-client
-sources. Their local-only board differences do not require an HTTP change.
-
-The compatibility layer will add v0.172.0 to the release test matrix and exercise
-replacement of the previous Pigeon image with a populated database. There is no
-previous Pigeon release to claim migration compatibility with yet.
+Scheduled checks test the latest stable Codex release. Compatibility belongs to a
+specific Pigeon image version and digest: a passing new client needs a reviewed
+record, not a new image. New remote operations require coverage before support is
+claimed. The image/automation layer will add published-image selection, capability
+review, compatibility PRs, and deduplicated failure issues. Until an image exists,
+validation uses a candidate built from the working tree without claiming a release.
 
 `tests/deployment.py` builds a disposable image and verifies Compose volume
 persistence, container replacement, a separately configured PostgreSQL URL, and

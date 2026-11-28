@@ -24,13 +24,13 @@ class Guards(unittest.TestCase):
             root = pathlib.Path(directory)
             pins = root / "tests/compat/binaries.json"
             pins.parent.mkdir(parents=True)
-            pins.write_text(json.dumps({"0.171.0": {"x86_64-unknown-linux-musl": "sha256:" + "0" * 64}}))
-            archive = root / ".cache/codex-binaries/0.171.0/x86_64-unknown-linux-musl/release.tar.gz"
+            pins.write_text(json.dumps({"0.172.0": {"x86_64-unknown-linux-musl": "sha256:" + "0" * 64}}))
+            archive = root / ".cache/codex-binaries/0.172.0/x86_64-unknown-linux-musl/release.tar.gz"
             archive.parent.mkdir(parents=True)
             archive.write_bytes(b"deliberately corrupted archive")
             with mock.patch.object(downloader, "ROOT", root), mock.patch.object(downloader.platform, "system", return_value="Linux"), mock.patch.object(downloader.platform, "machine", return_value="x86_64"):
                 with self.assertRaisesRegex(ValueError, "checksum mismatch"):
-                    downloader.fetch("0.171.0")
+                    downloader.fetch("0.172.0")
             self.assertFalse((archive.parent / "codex-x86_64-unknown-linux-musl").exists())
 
     def test_api_field_type_change_is_detected(self):
@@ -39,11 +39,6 @@ class Guards(unittest.TestCase):
         after = {"components": {"schemas": {"Post": {"type": "integer"}}}}
         self.assertTrue(checker.same_contract(before, before))
         self.assertFalse(checker.same_contract(before, after))
-
-    def test_upstream_source_changes_and_removals_are_detected(self):
-        upstream = load("upstream")
-        self.assertEqual(upstream.changes({"client": "a"}, {"client": "a"}), [])
-        self.assertEqual(upstream.changes({"client": "a", "types": "b"}, {"client": "c"}), ["client", "types"])
 
     def test_existing_migrations_cannot_be_changed_or_deleted_but_can_be_extended(self):
         guard = load("migration_guard")

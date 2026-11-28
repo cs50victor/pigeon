@@ -60,7 +60,7 @@ jobs:
   native-client:
     uses: ./.github/workflows/codex-compatibility.yml
     with:
-      version: '0.171.0'
+      version: '0.172.0'
   deployment:
     runs-on: ubuntu-latest
     timeout-minutes: 30

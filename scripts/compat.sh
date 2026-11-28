@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${PIGEON_URL:?Set the URL of a running disposable Pigeon server}"
 : "${PIGEON_ADMIN_TOKEN:?Set its admin token}"
-version="${1:-0.171.0}"
+version="${1:-0.172.0}"
 args=(--version "$version")
 if [[ "${CODEX_CANDIDATE:-0}" == 1 ]]; then
   args+=(--candidate)

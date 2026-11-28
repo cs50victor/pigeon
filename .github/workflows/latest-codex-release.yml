@@ -9,7 +9,6 @@ jobs:
   resolve:
     runs-on: ubuntu-latest
     outputs:
-      revision: ${{ steps.release.outputs.revision }}
       version: ${{ steps.release.outputs.version }}
     steps:
       - id: release
@@ -19,22 +18,6 @@ jobs:
           tag=$(gh api repos/openai/codex/releases/latest --jq .tag_name)
           [[ "$tag" =~ ^rust-v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "Unexpected stable release: $tag" >&2; exit 1; }
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          echo "revision=$(gh api "repos/openai/codex/commits/$tag" --jq .sha)" >> "$GITHUB_OUTPUT"
-  changes:
-    needs: resolve
-    env:
-      CODEX_REVISION: ${{ needs.resolve.outputs.revision }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - name: Compare latest released protocol and host with reviewed baseline
-        run: uv run --python 3.12 scripts/upstream.py drift --revision "$CODEX_REVISION" > drift.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: release-drift
-          path: drift.json
   real-client:
     needs: resolve
     uses: ./.github/workflows/codex-compatibility.yml

@@ -57,10 +57,9 @@ Statically verify SQL and result mappings against the migrated PostgreSQL schema
 in CI. Check any cached query metadata against that schema. Queries that cannot be
 checked statically need runtime coverage for their supported combinations.
 
-OpenAPI alone cannot prove that SQL is valid or behavior matches Codex. At the
-recorded upstream baseline, Codex has no published native-board OpenAPI spec;
-its client, shared types, and tests are the reference. Incorporate an authoritative
-upstream specification if one becomes available.
+OpenAPI alone cannot prove that SQL is valid or behavior matches Codex. Released
+Codex binaries and their observed remote behavior are the compatibility reference.
+Incorporate an authoritative upstream specification if one becomes available.
 
 Exercise the actual Codex remote client against Pigeon. Cover successful operations
 and failure paths: credentials, membership, board isolation, retries, pagination,
@@ -88,18 +87,32 @@ safe; destructive changes require documented backup and recovery procedures.
 
 6. UPSTREAM CHANGES AND BACKWARD COMPATIBILITY
 
-Pin the Codex revision used in compatibility tests and record the versions verified
-for each Pigeon release. Continue testing supported older clients against new
-Pigeon releases. Do not claim support for untested future versions.
+Use stable released Codex binaries, verified against pinned archive checksums.
+The minimum supported Codex version is 0.172.0. New Pigeon images must retain
+compatibility with every supported stable Codex release from that baseline onward.
+Do not download, fingerprint, or compile Codex source for compatibility checks.
 
-Automatically check changes to the upstream remote client, shared types, and host
-integration. Test newer revisions to detect drift, then review failures. These
-checks must not automatically update production images or databases.
+Test each new stable Codex release against only the latest published Pigeon image,
+identified by version and immutable digest. Preserve earlier images' verified
+compatibility records. Before the first publication, test a candidate image without
+claiming published-image compatibility. Keep images private in GitHub Container
+Registry at ghcr.io/cs50victor/pigeon until the owner makes them public.
 
-An upstream change may require an API change, a migration, both, or neither.
-Evaluate the remote contract first; a stable /v1 path does not guarantee unchanged
-behavior. Document supported client versions, database upgrade paths, and any
-breaking changes in each release.
+Inspect remote-board capabilities exposed by the released binary. New operations
+need appropriate tests and review before compatibility can be declared, even if
+existing scenarios pass. Input-schema changes also require review; wording-only
+description changes must not block compatibility.
+
+Passing checks open a PR updating compatibility records and the visible table;
+they do not require a new image or automatically declare support. Failing checks
+open or update one issue with Codex version, Pigeon image, and failure evidence.
+Previously verified compatibility remains valid. Fixes requiring server changes
+produce a new image after backward checks and all release gates pass. Automation
+must not merge PRs, change production deployments, or migrate production databases.
+
+An upstream release may require an API change, a migration, both, or neither.
+Evaluate observed remote behavior; a stable /v1 path does not guarantee unchanged
+semantics. Document supported clients, database upgrade paths, and breaking changes.
 
 7. SETUP AND NOTIFICATIONS
 
@@ -123,13 +136,8 @@ release. Verify both Compose-managed and externally configured PostgreSQL setups
 container replacement, and configured-database failure behavior. Publish tested
 setup and compatibility information alongside each image release.
 
-UPSTREAM REFERENCE
+COMPATIBILITY BASELINE
 
-Research baseline: openai/codex, verified 2026-11-28.
-Commit: 065e18b04021008e2e7d504db8dc50275f589f73
-Native client: codex-rs/agent-message-board-client
-Shared types: codex-rs/message-board
-https://github.com/openai/codex/tree/065e18b04021008e2e7d504db8dc50275f589f73/codex-rs
-
-Recheck this baseline when updating compatibility targets; it is not a permanent
-version pin or a claim that Pigeon has already passed compatibility tests.
+Initial supported Codex release: 0.172.0, selected 2026-11-28.
+A compatibility claim requires recorded test results against the identified Pigeon
+image; the baseline alone is not evidence of a published, tested release.
