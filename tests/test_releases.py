@@ -280,6 +280,7 @@ class Releases(unittest.TestCase):
 
         with (
             patch.object(publisher, "ROOT", self.root),
+            patch.object(publisher, "stable_releases", return_value=[]),
             patch.object(publisher, "read", side_effect=r.read),
             patch.dict(
                 publisher.os.environ,
@@ -298,6 +299,33 @@ class Releases(unittest.TestCase):
             gh.assert_not_called()
             self.assertFalse(any("push" in c.args for c in run.call_args_list))
             self.assertFalse(any("push" in c.args[0] for c in process.call_args_list))
+
+    def test_published_history_failure_prevents_image_build(self):
+        (self.root / "Cargo.toml").write_text('[package]\nversion="0.1.1"\n')
+        with (
+            patch.object(publisher, "ROOT", self.root),
+            patch.dict(
+                publisher.os.environ,
+                {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main"},
+            ),
+            patch.object(publisher, "run", return_value="") as run,
+            patch.object(
+                publisher, "stable_releases", return_value=[{"tag_name": "v0.1.0"}]
+            ),
+            patch.object(
+                publisher,
+                "release_manifest",
+                return_value={"pigeon_version": "0.1.0", "source_revision": "c" * 40},
+            ),
+            patch.object(
+                publisher,
+                "validate_records",
+                side_effect=ValueError("Backward checks removed"),
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "Backward checks removed"):
+                publisher.publish()
+            self.assertEqual(run.call_count, 1)
 
     def test_publisher_does_not_reuse_existing_version(self):
         (self.root / "Cargo.toml").write_text('[package]\nversion="0.1.1"\n')

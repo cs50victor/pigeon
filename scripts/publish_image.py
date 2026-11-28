@@ -5,7 +5,17 @@ import os
 import subprocess
 import tomllib
 
-from releases import ROOT, formatted, gh, read, run, version
+from releases import (
+    ROOT,
+    formatted,
+    gh,
+    read,
+    run,
+    version,
+    stable_releases,
+    release_manifest,
+    validate_records,
+)
 
 
 def publish():
@@ -20,6 +30,18 @@ def publish():
     refs = run("git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}")
     if refs:
         raise ValueError(f"{tag} already exists; image releases must be immutable")
+    published = stable_releases(repo)
+    if published:
+        latest = max(
+            published, key=lambda item: version(item["tag_name"].removeprefix("v"))
+        )
+        previous = release_manifest(repo, latest)
+        if version(release) <= version(previous["pigeon_version"]):
+            raise ValueError("New image version must exceed the latest release")
+        base = previous["source_revision"]
+        # Manual releases have no pull-request base; compare with the published image.
+        validate_records(base)
+        run("uv", "run", "--python", "3.12", "scripts/migration_guard.py", base)
     run(
         "docker",
         "build",

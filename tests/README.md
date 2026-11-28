@@ -78,6 +78,7 @@ exposed interface changes; the runtime/HTTP assertions cover behavior, not every
 possible semantic change.
 
 `publish-image.yml` is a manual release from main. It runs all contract gates,
+compares migration and compatibility history with the previous published release,
 builds one candidate image, tests every supported Codex binary against that exact
 image, then pushes it and verifies its pulled digest. It reserves the version tag
 before the push so a partial failure cannot silently replace a version. Its release
