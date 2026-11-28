@@ -58,7 +58,7 @@ jobs:
       - run: cargo install sqlx-cli --version 0.8.6 --locked --no-default-features --features rustls,postgres
       - run: scripts/ci.sh '${{ matrix.check }}'
   native-client:
-    uses: ./.github/workflows/client.yml
+    uses: ./.github/workflows/codex-compatibility.yml
     with:
       version: '0.171.0'
   deployment:

@@ -37,7 +37,7 @@ jobs:
           path: drift.json
   real-client:
     needs: resolve
-    uses: ./.github/workflows/client.yml
+    uses: ./.github/workflows/codex-compatibility.yml
     with:
       version: ${{ needs.resolve.outputs.version }}
       candidate: true
