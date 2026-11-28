@@ -43,7 +43,7 @@ impl Board {
             serde_json::to_value(&token)?,
             serde_json::to_value(&retry_token)?
         );
-        let now = "2026-11-20T12:00:00Z".parse()?;
+        let now = "2026-11-20T12:00:00.123456789Z".parse()?;
         let client = RemoteAgentMessageBoard::new(http, &endpoint, id, token)?
             .with_clock(move |_| Box::pin(async move { Ok(now) }));
         Ok(Self {
@@ -152,6 +152,8 @@ async fn channels_threads_and_unicode_reads_preserve_the_contract() -> Result<()
         )
         .await?;
     assert_eq!(content.text, "🦀");
+    assert_eq!(content.metadata, root);
+    assert_eq!(root.created_at, "2026-11-20T12:00:00.123456789Z".parse()?);
     assert_eq!((content.n_chars, content.next_offset_chars), (8, 8));
     assert!(b.client.read_thread(b.root, serde_json::from_value(json!({
         "thread_id":reply.message_id, "page":{"cursor":null,"limit":20}, "max_chars_per_post":100

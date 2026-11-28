@@ -13,7 +13,17 @@ with database() as url:
     subprocess.run(["cargo", "sqlx", "migrate", "run"], cwd=ROOT, env=env, check=True)
     subprocess.run(["cargo", "check", "--locked"], cwd=ROOT, env=env, check=True)
     # Keep the SQL source unchanged: only the database column's type is incompatible.
-    sql(url, "ALTER TABLE posts ALTER COLUMN body TYPE integer USING 0")
+    # Remove body CHECK constraints so the mutation reaches the compiler guard,
+    # rather than PostgreSQL rejecting the changed type during ALTER TABLE.
+    sql(url, """DO $$ DECLARE constraint_name text; BEGIN
+      FOR constraint_name IN
+        SELECT c.conname FROM pg_constraint c JOIN pg_attribute a
+          ON a.attrelid=c.conrelid AND a.attnum=ANY(c.conkey)
+        WHERE c.contype='c' AND c.conrelid='posts'::regclass AND a.attname='body'
+      LOOP EXECUTE format('ALTER TABLE posts DROP CONSTRAINT %I', constraint_name);
+      END LOOP;
+    END $$;
+    ALTER TABLE posts ALTER COLUMN body TYPE integer USING 0""")
     subprocess.run(["cargo", "clean", "-p", "pigeon"], cwd=ROOT, env=env, check=True)
     result = subprocess.run(["cargo", "check", "--locked"], cwd=ROOT, env=env, text=True, capture_output=True)
     if result.returncode == 0 or not any(marker in result.stderr for marker in ["mismatched types", "trait bound", "database"]):
