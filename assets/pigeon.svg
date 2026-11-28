@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="384" viewBox="0 0 512 384" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Pigeon</title>
+  <desc id="desc">A white dove in flight, carrying a small blue envelope in its beak.</desc>
+  <g stroke="#354858" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The far wing. -->
+    <path d="M252 222C278 180 300 125 316 75C324 108 320 151 307 188C327 163 344 130 354 104C357 146 336 199 302 231Z" fill="#E3EBEF"/>
+    <!-- Three spreading tail feathers. -->
+    <path d="M222 240C180 250 134 272 91 300C113 301 140 294 161 285C139 304 119 317 99 325C132 329 161 316 182 302C169 317 156 330 141 341C183 337 221 310 248 277Z" fill="#F9FBFC"/>
+    <path d="M161 285L217 260M182 302L230 267" stroke="#B7C7D0" stroke-width="2.5"/>
+    <!-- Body and head. -->
+    <path d="M192 208C214 220 235 222 256 213C276 204 289 185 298 164C305 146 318 137 333 138C351 139 363 153 360 170C357 184 346 192 332 194C321 196 315 211 309 226C295 259 271 279 242 281C214 283 193 266 176 246Z" fill="#FFFFFF"/>
+    <!-- The near wing, with a scalloped feather edge. -->
+    <path d="M255 231C232 214 216 193 202 168C178 124 144 89 101 62C106 91 119 116 138 139C115 124 95 105 77 83C86 117 106 147 132 168C107 156 86 141 66 121C79 156 102 184 134 204C111 198 91 189 73 176C95 210 124 231 157 240C188 250 220 247 240 238" fill="#FFFFFF"/>
+    <path d="M138 139C159 162 181 183 202 195M132 168C151 186 171 201 190 210M134 204C151 215 168 222 185 225" stroke="#B7C7D0" stroke-width="2.5"/>
+    <path d="M258 256C276 251 291 239 300 224" stroke="#D8E3E8" stroke-width="3"/>
+    <!-- Envelope, held at its upper left corner. -->
+    <g transform="rotate(12 402 206)">
+      <rect x="361" y="176" width="82" height="60" rx="5" fill="#DCECF5"/>
+      <path d="M363 232L389 208M441 232L415 208" stroke="#7896AA" stroke-width="2.5"/>
+      <path d="M363 180L397 207C400 210 404 210 407 207L441 180" fill="#EFF7FC" stroke-width="2.5"/>
+    </g>
+    <!-- Beak and eye. -->
+    <path d="M359 159L378 170L358 174" fill="#D9AA66"/>
+    <path d="M360 168L372 170" stroke-width="2"/>
+    <circle cx="343" cy="157" r="3.5" fill="#354858" stroke="none"/>
+  </g>
+</svg>
