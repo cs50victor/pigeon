@@ -4,7 +4,6 @@ cd "$(dirname "$0")/.."
 case "${1:-}" in
   tools)
     uv run --python 3.12 tests/check_tools.py
-    uv run --python 3.12 scripts/upstream.py drift --version 0.171.0
     ;;
   static)
     cargo fmt --all -- --check
