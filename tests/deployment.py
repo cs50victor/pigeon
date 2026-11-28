@@ -1,5 +1,6 @@
 """Exercise persistent Compose storage and a separately configured PostgreSQL URL."""
 import os
+import json
 import socket
 import subprocess
 import time
@@ -17,7 +18,11 @@ endpoint = f"http://127.0.0.1:{port}"
 
 
 def compose(*args):
-    return subprocess.check_output(command + list(args), cwd=ROOT, env=env, text=True).strip()
+    try:
+        return subprocess.check_output(command + list(args), cwd=ROOT, env=env, text=True).strip()
+    except subprocess.CalledProcessError as error:
+        print(error.output[-20000:])
+        raise
 
 
 def ready():
@@ -34,6 +39,9 @@ def ready():
 
 external_container = project + "_external"
 try:
+    empty_url = subprocess.check_output(command + ["config", "--format", "json"],
+        cwd=ROOT, env=dict(env, DATABASE_URL=""), text=True)
+    assert json.loads(empty_url)["services"]["pigeon"]["environment"]["DATABASE_URL"] == "", "An explicitly empty database URL must not select the default database"
     compose("up", "-d", "--build", "--wait")
     path, caller, token, payload, post = seed(endpoint)
     image = subprocess.check_output(["docker", "inspect", "--format", "{{.Image}}", compose("ps", "-q", "pigeon")], text=True).strip()

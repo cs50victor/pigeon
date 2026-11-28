@@ -10,6 +10,8 @@
     "message-board/src/api.rs",
     "message-board/src/types.rs",
     "message-board/src/permissions.rs",
-    "agent-message-board-host/src"
+    "agent-message-board-host/src",
+    "ext/agent-message-board/src/backend.rs",
+    "ext/agent-message-board/src/extension.rs"
   ]
 }

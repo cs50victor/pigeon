@@ -26,7 +26,9 @@ with database() as url:
     ALTER TABLE posts ALTER COLUMN body TYPE integer USING 0""")
     subprocess.run(["cargo", "clean", "-p", "pigeon"], cwd=ROOT, env=env, check=True)
     result = subprocess.run(["cargo", "check", "--locked"], cwd=ROOT, env=env, text=True, capture_output=True)
-    if result.returncode == 0 or not any(marker in result.stderr for marker in ["mismatched types", "trait bound", "database"]):
+    mapping_error = "String" in result.stderr and "i32" in result.stderr and any(
+        marker in result.stderr for marker in ["mismatched types", "trait bound"])
+    if result.returncode == 0 or not mapping_error:
         print(result.stdout, result.stderr)
         raise SystemExit("Expected compile-time SQL/result-mapping failure was not detected")
     print("Incompatible SQL column type was rejected by cargo check")
