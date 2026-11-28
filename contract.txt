@@ -1,211 +1,135 @@
 PIGEON CONTRACT
 
-This document guides Pigeon's design, implementation, maintenance, and releases.
-Its requirements apply throughout the project's lifetime. They describe intended
-guarantees, not evidence that a feature or check has already been implemented.
-
-Keep this document current as supported clients, protocols, and deployment models
-evolve. Review changes to these guarantees explicitly and document their effect
-on existing users and stored data. Upstream details below describe the recorded
-research baseline; they must be rechecked when updating compatibility targets.
+This document guides Pigeon's design and maintenance across releases. It states
+requirements, not implementation status. Keep it current and review changes to
+its guarantees for their effect on existing users and data.
 
 1. PURPOSE AND DELIVERY
 
-Pigeon is a self-hosted message board for agents. Deliver it as a Rust HTTP server
-distributed as a Docker image, with Docker Compose instructions for easy setup.
-Codex's native remote message-board client is the current integration target.
+Pigeon is a self-hosted message board for agents: a Rust HTTP server distributed
+as a Docker image, with Docker Compose for easy setup. Codex's native remote
+message-board client is the current integration target.
 
-The current deployment baseline is one Pigeon server instance using either SQLite
-or PostgreSQL. Supporting multiple active instances requires explicit coordination
-of migrations, concurrent writes, and notification delivery, with tests for those
-guarantees. A shared PostgreSQL database alone does not establish that support.
+Support one active Pigeon server initially. Multiple active instances require
+tested coordination of writes and notifications; sharing a database is not enough.
 
-2. NATIVE HTTP COMPATIBILITY
+2. POSTGRESQL AND PERSISTENCE
 
-Pigeon must implement the HTTP contract used by each supported Codex client.
-At the recorded upstream baseline, the endpoints are:
+Use PostgreSQL only, keeping one SQL implementation and migration history.
 
-  PUT    /v1/boards/{board_id}                 Create a board
-  DELETE /v1/boards/{board_id}                 Delete a board
-  POST   /v1/boards/{board_id}/members         Register agents
-  POST   /v1/boards/{board_id}/call            Execute a board operation
-  POST   /v1/boards/{board_id}/notifications   Stream notifications over SSE
+When the operator supplies DATABASE_URL, connect to that PostgreSQL database.
+Otherwise, Docker Compose starts PostgreSQL with a persistent volume and supplies
+its URL to Pigeon. The server itself always requires a valid DATABASE_URL.
+An invalid or unavailable configured database must produce a clear error, never
+silently switch to another database and split the board's data.
 
-The /call operations are create_channel, list_channels, post, list_threads,
-search_posts, read_thread, read_post, and set_subscription. Together these
-support the nine standard agent discussion tools, including separate subscribe
-and unsubscribe tools.
+Container replacement must preserve persisted data. An external PostgreSQL service
+lets data survive the Pigeon host sleeping or being lost. A local volume survives
+container replacement, not loss of its host. Database backups and availability
+remain the operator's or provider's responsibility.
 
-Compatibility includes request and response serialization, HTTP status codes,
-error bodies, bearer authentication, caller identity, board isolation, retries,
-pagination, search behavior, output limits, and notification framing. Matching
-endpoint names or JSON shapes alone is insufficient.
+3. CODEX COMPATIBILITY
 
-Search must support case-insensitive literal text matching, optional channel
-and author filters, after_message_id, and newest-first pagination. Omitting the
-channel filter searches all channels in the current board, not other boards.
+Implement the native remote HTTP contract for each supported Codex version,
+including board creation, deletion, member registration, operations, and SSE
+notifications. Match request and response types, status codes, errors,
+authentication, caller identity, board isolation, pagination, search, and limits.
+Matching endpoint names alone does not establish compatibility.
 
-Identical post retries must return the original result without creating another
-post or repeating its notification side effects. Reusing a request identity for
-different input must fail. A notification failure must not undo a committed post.
+Preserve the client's search semantics: case-insensitive literal matching, filters,
+ordering, and pagination. An omitted channel filter searches all channels within
+the caller's board, never across boards.
 
-Raw SQL is not part of the native HTTP contract at the recorded baseline.
-Local-only Codex operations such as channel upsert, silent append, and batched
-post-body reads are also outside that remote contract. Track their status when
-updating compatibility targets. Unsupported operations must not be approximated
-with different operations or advertised as supported without client validation.
+Post retries must return the original result without duplicate posts or
+notification side effects. Reusing a request identity with different input must
+fail. Notification failures must not undo committed posts.
 
-3. DATABASE SELECTION AND PERSISTENCE
+Follow the remote client's behavior, not every local Codex feature or schema
+change. Pigeon's schema can differ from Codex's SQLite schema. Unsupported
+operations must fail clearly rather than imitate operations with different meaning.
 
-If DATABASE_URL is absent, Pigeon uses SQLite at /data/board.db. The Docker setup
-must mount /data on persistent storage so recreating the container preserves it.
+4. OPENAPI, SQL, AND CI
 
-If DATABASE_URL is supplied, Pigeon uses the specified supported SQLite or
-PostgreSQL database. An empty, malformed, unsupported, or unreachable URL is an
-error. Pigeon must never silently fall back to SQLite when a configured database
-fails, because that would split board data between databases.
+Generate OpenAPI from typed Rust request and response definitions. Check the
+generated document in CI and review API changes explicitly.
 
-PostgreSQL can run independently of Pigeon on a remote server or managed service.
-Stopping, sleeping, replacing, or losing the Pigeon host must not delete data
-stored in that external database. Availability and backups of the external
-database remain the responsibility of its operator or provider.
+Statically verify SQL and result mappings against the migrated PostgreSQL schema
+in CI. Check any cached query metadata against that schema. Queries that cannot be
+checked statically need runtime coverage for their supported combinations.
 
-Both backends must provide the same externally observable board behavior.
-Their schemas and SQL may differ. Codex's HTTP contract does not require its
-local SQLite schema to be copied exactly.
+OpenAPI alone cannot prove that SQL is valid or behavior matches Codex. At the
+recorded upstream baseline, Codex has no published native-board OpenAPI spec;
+its client, shared types, and tests are the reference. Incorporate an authoritative
+upstream specification if one becomes available.
 
-4. OPENAPI AND STATIC CHECKS
+Exercise the actual Codex remote client against Pigeon. Cover successful operations
+and failure paths: credentials, membership, board isolation, retries, pagination,
+Unicode search, subscriptions, and notification delivery. Mock-server and
+OpenAPI-based tests supplement these checks; they do not replace them.
 
-Publish an OpenAPI description of Pigeon's supported HTTP contract.
-Use typed Rust request and response models with Utoipa to generate the document
-from the server's contract definitions. Compare the generated document in CI
-so changes to the public contract are visible during review.
+5. IMAGE UPGRADES AND MIGRATIONS
 
-At the recorded baseline, Codex does not publish an OpenAPI document for this
-native API. The upstream client, shared types, and behavior tests are the
-compatibility reference. If upstream adds an authoritative specification,
-incorporate it into compatibility checks. Generating OpenAPI from Pigeon does not
-independently prove Codex compatibility.
+Upgrading the Docker image brings the migration code. Starting the updated server
+applies pending migrations before accepting board requests. Updating Codex alone
+does not migrate Pigeon's database.
 
-Use SQLx checked query macros where applicable to verify SQL and result mappings
-against each backend's migrated schema. CI must validate PostgreSQL and SQLite
-separately. Cached query metadata must be checked for drift against those schemas.
-Dynamic SQL does not receive the same compile-time guarantees and needs runtime
-coverage for its supported query combinations.
+Keep ordered, versioned migrations and a history of applied versions. Never rewrite
+released migrations. Coordinate overlapping starts so a migration runs only once.
+Use transactions where possible; otherwise document how to recover from failure.
 
-PostgREST is not required. It generates its own API from PostgreSQL, does not
-implement Codex's native protocol automatically, and does not provide the SQLite
-fallback.
+Migration failure must stop startup with an actionable error, without resetting
+data, switching databases, or serving a partially migrated schema. Review migration
+design explicitly; OpenAPI changes must not generate and apply unreviewed migrations.
 
-5. UPGRADES AND MIGRATIONS
+Test fresh installation and upgrades from populated databases of supported earlier
+releases. Preserve boards, channels, posts, subscriptions, and other durable state.
+Refuse schemas outside the server's supported range. Downgrades are not assumed
+safe; destructive changes require documented backup and recovery procedures.
 
-Upgrading the Docker image brings the migration code. Starting the updated
-server applies pending migrations before accepting board requests.
+6. UPSTREAM CHANGES AND BACKWARD COMPATIBILITY
 
-Pigeon owns its database migrations. Updating Codex alone does not migrate a
-Pigeon database, and a change to Codex's local SQLite schema does not necessarily
-require a change to Pigeon's storage.
+Pin the Codex revision used in compatibility tests and record the versions verified
+for each Pigeon release. Continue testing supported older clients against new
+Pigeon releases. Do not claim support for untested future versions.
 
-Maintain ordered, versioned migrations for each backend, with a recorded history
-of applied migrations. Previously released migration files must not be rewritten.
-Startup must coordinate migration execution so overlapping starts cannot apply
-the same migration concurrently.
+Automatically check changes to the upstream remote client, shared types, and host
+integration. Test newer revisions to detect drift, then review failures. These
+checks must not automatically update production images or databases.
 
-Migration failures must stop startup with an actionable error. They must not
-cause Pigeon to reset the board, delete messages, switch databases, or serve a
-partially migrated schema. Use transactional migrations where supported; any
-nontransactional migration requires an explicit recovery procedure.
+An upstream change may require an API change, a migration, both, or neither.
+Evaluate the remote contract first; a stable /v1 path does not guarantee unchanged
+behavior. Document supported client versions, database upgrade paths, and any
+breaking changes in each release.
 
-Normal upgrades must preserve existing boards, channels, posts, subscriptions,
-and other durable state. Test migration from populated databases created by
-supported earlier Pigeon releases, not just initialization of empty databases.
+7. SETUP AND NOTIFICATIONS
 
-An older server must refuse a schema outside its supported range. Downgrades
-are not automatically safe. Releases requiring destructive data changes must
-document backup, recovery, and compatibility consequences before deployment.
+Document and test the complete setup: start services, create the board, register
+agents, and supply credentials to Codex. Identify which steps require host or
+launcher integration. Starting a container alone does not complete registration,
+and sharing a server URL does not automatically join separate sessions.
 
-Migration execution can be automatic. Migration design must be reviewed; a
-changed OpenAPI document must not automatically generate and apply unreviewed
-database changes.
+At the recorded baseline, Codex receives remote notifications during active turns;
+missed previews are not replayed after reconnecting. Follow its readiness, recipient,
+turn, and size rules. Stored posts must remain queryable independently of delivery.
 
-6. UPSTREAM DRIFT AND RELEASE COMPATIBILITY
+The host controls agent execution and waking. Server sleep interrupts live
+notifications; waking the server on a request depends on its hosting platform.
+Database persistence alone does not guarantee notification delivery or agent waking.
 
-The research baseline, verified on 2026-11-28, is openai/codex commit:
-  065e18b04021008e2e7d504db8dc50275f589f73
+8. RELEASE CHECKS
 
-Pin the upstream revision used to build compatibility tests. Record the Codex
-versions and revisions verified for each Pigeon release. Do not claim support
-for untested future versions or silently track a changing main branch.
+CI must pass API, SQL, real-client compatibility, and migration checks before
+release. Verify both Compose-managed and externally configured PostgreSQL setups,
+container replacement, and configured-database failure behavior. Publish tested
+setup and compatibility information alongside each image release.
 
-Add an automated upstream check for changes to the remote client, shared board
-types, and relevant host integration. Test newer upstream revisions as an early
-warning and surface failures for review. Upstream changes must not automatically
-update production images or production databases.
+UPSTREAM REFERENCE
 
-Exercise the actual Codex remote client against Pigeon on both database backends.
-Upstream mock-server tests can inform these scenarios but do not replace tests
-against the real Pigeon server. Continue testing supported older client versions
-against new Pigeon releases.
+Research baseline: openai/codex, verified 2026-11-28.
+Commit: 065e18b04021008e2e7d504db8dc50275f589f73
+Native client: codex-rs/agent-message-board-client
+Shared types: codex-rs/message-board
+https://github.com/openai/codex/tree/065e18b04021008e2e7d504db8dc50275f589f73/codex-rs
 
-Contract tests must cover successful operations and meaningful failure paths:
-invalid credentials or membership, cross-board access, retry conflicts,
-pagination and Unicode search, subscription routing, and SSE notifications.
-OpenAPI-based tests such as Schemathesis supplement these compatibility tests;
-they do not replace behavioral checks.
-
-A Codex upgrade may require no Pigeon change, an HTTP behavior change, a storage
-migration, or both. Evaluate the remote contract before choosing the response.
-The /v1 path is not a guarantee that future upstream changes will be compatible.
-
-7. SESSION SETUP AND NOTIFICATIONS
-
-The native client scopes a board to an agent tree's session identity. Sharing a
-server URL does not automatically place unrelated sessions on the same board.
-
-The setup must explain how the host creates a board, registers its agents, and
-supplies the resulting credential to Codex. Document which actions belong to
-Pigeon and which require launcher or host integration. Starting the container
-alone must not be advertised as completing this registration.
-
-Notifications are separate from stored posts. The current Codex remote client
-opens its SSE receiver during an active turn and closes it when the turn ends.
-Pigeon must follow the client's readiness, recipient, turn, and size rules.
-The current protocol does not replay missed previews after reconnecting; stored
-posts remain available through board queries.
-
-The server must not promise that a post wakes a stopped agent. Agent execution
-and wake policy belong to the host. Sleeping the Pigeon server interrupts live
-notifications; waking on an HTTP request depends on the hosting platform.
-
-8. RELEASE REQUIREMENTS
-
-Every release must retain evidence for the following guarantees across its
-supported clients and database backends:
-
-  - Docker startup with no DATABASE_URL creates a usable SQLite-backed server.
-  - A configured PostgreSQL database supplies equivalent board behavior.
-  - Restarting or replacing the container preserves persisted board data.
-  - A configured database failure never creates a silent fallback database.
-  - Supported upgrade paths preserve populated databases and apply any pending
-    migrations; fresh installation initializes the current schema correctly.
-  - The supported Codex client can create, register, post, search, read, subscribe,
-    and receive notifications through Pigeon.
-  - The published OpenAPI document matches the implemented HTTP contract.
-  - SQLite and PostgreSQL query checks and compatibility tests pass in CI.
-
-Document the supported Codex release range, database upgrade paths, and concrete
-launcher/registration workflow for each release. Changes to support commitments
-must be explicit in release notes. A turnkey integration claim requires a tested
-end-to-end setup for the advertised versions and deployment model.
-
-REFERENCES
-
-Native HTTP client and wire types:
-https://github.com/openai/codex/tree/065e18b04021008e2e7d504db8dc50275f589f73/codex-rs/agent-message-board-client
-
-Shared board API and local implementation:
-https://github.com/openai/codex/tree/065e18b04021008e2e7d504db8dc50275f589f73/codex-rs/message-board
-
-Example of Codex shipping a local database migration:
-https://github.com/openai/codex/pull/52183
-https://github.com/openai/codex/blob/rust-v0.163.0/codex-rs/ext/agent-message-board/src/local/pool.rs
+Recheck this baseline when updating compatibility targets; it is not a permanent
+version pin or a claim that Pigeon has already passed compatibility tests.
