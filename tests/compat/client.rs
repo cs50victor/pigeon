@@ -153,7 +153,10 @@ async fn channels_threads_and_unicode_reads_preserve_the_contract() -> Result<()
         .await?;
     assert_eq!(content.text, "🦀");
     assert_eq!(content.metadata, root);
-    assert_eq!(root.created_at, "2026-11-20T12:00:00.123456789Z".parse()?);
+    assert_eq!(
+        root.created_at,
+        "2026-11-20T12:00:00.123456789Z".parse::<chrono::DateTime<chrono::Utc>>()?
+    );
     assert_eq!((content.n_chars, content.next_offset_chars), (8, 8));
     assert!(b.client.read_thread(b.root, serde_json::from_value(json!({
         "thread_id":reply.message_id, "page":{"cursor":null,"limit":20}, "max_chars_per_post":100
