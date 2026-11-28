@@ -7,6 +7,7 @@ Tests must then pass without removing assertions or weakening expectations.
 | Requirement | Check |
 | --- | --- |
 | Typed API and reviewed OpenAPI | `scripts/openapi_check.py` |
+| Actual requests/responses satisfy OpenAPI, including overlapping response shapes | `tests/openapi_runtime.py` |
 | SQL and result mappings match migrated PostgreSQL | `scripts/ci.sh static` |
 | Broken column type is rejected by the compiler | `scripts/ci.sh sql-negative` |
 | Startup, durable retries, concurrent migrations, failed/modified/future migrations | `tests/runtime.py` |

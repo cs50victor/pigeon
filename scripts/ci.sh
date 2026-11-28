@@ -19,6 +19,7 @@ case "${1:-}" in
     SQLX_OFFLINE=true cargo check --all-targets --locked
     SQLX_OFFLINE=true cargo build --locked
     uv run --python 3.12 tests/runtime.py
+    uv run --locked --python 3.12 tests/openapi_runtime.py
     ;;
   sql-negative)
     uv run --python 3.12 scripts/sql_negative.py
