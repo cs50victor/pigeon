@@ -1,13 +1,36 @@
 """Native board tools executed by the pinned Codex binary; no model inference."""
 
 import json
+import pathlib
+import sys
 import time
 import unittest
 
-from harness import ADMIN, ENDPOINT, final_message, http, native_board
+from harness import (
+    ADMIN,
+    ENDPOINT,
+    ARTIFACTS,
+    EXERCISED_TOOLS,
+    final_message,
+    http,
+    native_board,
+)
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
+import capabilities
 
 
 class Native(unittest.TestCase):
+    def test_reviewed_remote_capabilities(self):
+        with native_board(self._testMethodName) as b:
+            b.tool("get_channels")
+            capabilities.check(
+                b.model.requests[-1]["tools"], ARTIFACTS / "capabilities-observed.json"
+            )
+
+    def test_zz_every_board_tool_has_successful_runtime_coverage(self):
+        capabilities.check_coverage(EXERCISED_TOOLS)
+
     def test_channels_threads_unicode_and_deletion(self):
         with native_board(self._testMethodName) as b:
             channel = b.tool(

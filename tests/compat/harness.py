@@ -27,6 +27,9 @@ ARTIFACTS = (
 )
 
 
+EXERCISED_TOOLS = set()
+
+
 def final_message():
     return {
         "type": "message",
@@ -323,7 +326,9 @@ class Board:
             assert error in output, output
             return output
         try:
-            return json.loads(output)
+            result = json.loads(output)
+            EXERCISED_TOOLS.add(name)
+            return result
         except json.JSONDecodeError as exc:
             raise AssertionError(f"Native {name} failed: {output}") from exc
 

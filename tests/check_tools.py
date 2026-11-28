@@ -1,4 +1,5 @@
 """Negative controls: prove that the guards reject changed contracts and migrations."""
+import copy
 import importlib.util
 import json
 import pathlib
@@ -32,6 +33,21 @@ class Guards(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                     downloader.fetch("0.172.0")
             self.assertFalse((archive.parent / "codex-x86_64-unknown-linux-musl").exists())
+
+    def test_binary_capability_changes_and_coverage_require_review(self):
+        checker = load("capabilities")
+        baseline = json.loads(checker.BASELINE.read_text())
+        tools = [{"type": "namespace", "name": "collaboration", "tools": list(baseline["board_tools"].values())}]
+        changed = copy.deepcopy(tools)
+        changed[0]["tools"][0]["description"] = "Harmless wording edit"
+        self.assertFalse(any(checker.inspect_tools(changed, baseline)[1].values()))
+        changed[0]["tools"].append({"type": "function", "name": "new_board_operation", "parameters": {}})
+        self.assertEqual(checker.inspect_tools(changed, baseline)[1]["added"], ["new_board_operation"])
+        changed = copy.deepcopy(tools)
+        changed[0]["tools"][0]["parameters"]["required"].append("new_argument")
+        self.assertTrue(checker.inspect_tools(changed, baseline)[1]["changed"])
+        with self.assertRaisesRegex(AssertionError, "missing successful native"):
+            checker.check_coverage(set())
 
     def test_api_field_type_change_is_detected(self):
         checker = load("openapi_check")
