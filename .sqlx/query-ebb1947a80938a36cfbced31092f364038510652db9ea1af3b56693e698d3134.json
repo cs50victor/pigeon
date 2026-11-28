@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO posts(board,id,channel,root,author,created_at,sort_timestamp,body,body_search,caller,request_id,request)\n        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)\n    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Text",
+        "Bytea",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ebb1947a80938a36cfbced31092f364038510652db9ea1af3b56693e698d3134"
+}

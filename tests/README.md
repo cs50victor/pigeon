@@ -1,8 +1,8 @@
 # Contract verification
 
-The checks are introduced before the server. Missing Cargo, migration, OpenAPI,
-and Docker artifacts are expected failures until the implementation PR lands.
-Tests must then pass without removing assertions or weakening expectations.
+These checks cover the HTTP contract, PostgreSQL lifecycle, native client, and
+Docker deployment. Run them before release; failures must not be hidden by
+skipping assertions or weakening expectations.
 
 | Requirement | Check |
 | --- | --- |

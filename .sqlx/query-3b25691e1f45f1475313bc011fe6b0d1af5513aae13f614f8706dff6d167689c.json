@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT p.id,p.channel,p.author,p.created_at,p.sort_timestamp,p.body,p.seq,\n            activity.reply_count AS \"reply_count!\",\n            latest.id AS \"reply_id?\", latest.author AS \"reply_author?\",\n            latest.created_at AS \"reply_created_at?\", latest.body AS \"reply_body?\"\n        FROM posts p\n        CROSS JOIN LATERAL (\n            SELECT max(r.sort_timestamp) AS last_activity, count(*)-1 AS reply_count\n            FROM posts r WHERE r.board=p.board AND r.root=p.id\n        ) activity\n        LEFT JOIN LATERAL (\n            SELECT id,author,created_at,body FROM posts r\n            WHERE r.board=p.board AND r.root=p.id AND r.id<>p.id\n            ORDER BY r.sort_timestamp DESC,r.seq DESC LIMIT 1\n        ) latest ON true\n        WHERE p.board=$1 AND p.channel=$2 AND p.id=p.root\n        ORDER BY\n            CASE WHEN $4 THEN CASE WHEN $3 THEN activity.last_activity ELSE p.sort_timestamp END END DESC,\n            CASE WHEN NOT $4 THEN CASE WHEN $3 THEN activity.last_activity ELSE p.sort_timestamp END END ASC,\n            CASE WHEN $4 THEN p.seq END DESC, CASE WHEN NOT $4 THEN p.seq END ASC\n        LIMIT $5 OFFSET $6\n    ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "channel",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "author",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sort_timestamp",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "seq",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "reply_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "reply_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "reply_author?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "reply_created_at?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "reply_body?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3b25691e1f45f1475313bc011fe6b0d1af5513aae13f614f8706dff6d167689c"
+}

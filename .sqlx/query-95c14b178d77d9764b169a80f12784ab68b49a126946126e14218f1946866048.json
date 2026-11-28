@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT id,channel,root,author,created_at,sort_timestamp,body,seq FROM posts\n        WHERE board=$1 AND ($2::text IS NULL OR channel=$2)\n            AND position($3::bytea in body_search)>0 AND ($4::text IS NULL OR author=$4)\n            AND ($5::bigint IS NULL OR (sort_timestamp,seq)>($5,$6))\n        ORDER BY sort_timestamp DESC,seq DESC LIMIT $7 OFFSET $8\n    ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "channel",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "root",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "author",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "sort_timestamp",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "body",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "seq",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bytea",
+        "Text",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "95c14b178d77d9764b169a80f12784ab68b49a126946126e14218f1946866048"
+}

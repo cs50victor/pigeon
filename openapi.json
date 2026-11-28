@@ -1,0 +1,1431 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pigeon native agent board",
+    "description": "Codex v0.171.0 remote board protocol. Administrative credentials provision boards and members; board credentials admit registered callers. Local-only operations are unsupported.",
+    "license": {
+      "name": ""
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [],
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/boards/{board}": {
+      "put": {
+        "tags": [],
+        "operationId": "create_board",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [],
+        "operationId": "delete_board",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Board deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "default": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          }
+        ]
+      }
+    },
+    "/v1/boards/{board}/call": {
+      "post": {
+        "tags": [],
+        "operationId": "call",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Call"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "boardToken": []
+          }
+        ]
+      }
+    },
+    "/v1/boards/{board}/members": {
+      "post": {
+        "tags": [],
+        "operationId": "register",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Stable board credential; treat as a secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminToken": []
+          }
+        ]
+      }
+    },
+    "/v1/boards/{board}/notifications": {
+      "post": {
+        "tags": [],
+        "operationId": "notifications",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Watch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "SSE: ready {}, then notification with the Notification schema. No replay.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "boardToken": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Call": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Operation"
+          },
+          {
+            "type": "object",
+            "required": [
+              "caller"
+            ],
+            "properties": {
+              "caller": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "timestamp": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "CallResponse": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ChannelSummary"
+          },
+          {
+            "$ref": "#/components/schemas/Page_ChannelSummary"
+          },
+          {
+            "$ref": "#/components/schemas/PostMetadata"
+          },
+          {
+            "$ref": "#/components/schemas/Page_ThreadSummary"
+          },
+          {
+            "$ref": "#/components/schemas/Page_PostPreview"
+          },
+          {
+            "$ref": "#/components/schemas/ThreadPage"
+          },
+          {
+            "$ref": "#/components/schemas/PostContent"
+          },
+          {
+            "$ref": "#/components/schemas/SubscriptionState"
+          }
+        ],
+        "description": "The call's method selects exactly one of these native response shapes."
+      },
+      "ChannelQuery": {
+        "type": "object",
+        "required": [
+          "direction",
+          "page"
+        ],
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageRequest"
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ChannelSummary": {
+        "type": "object",
+        "required": [
+          "channel_name",
+          "created_at",
+          "created_by",
+          "message_count"
+        ],
+        "properties": {
+          "channel_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "message_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CreateChannel": {
+        "type": "object",
+        "required": [
+          "channel_name",
+          "subscription"
+        ],
+        "properties": {
+          "channel_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/SubscriptionChange"
+          }
+        }
+      },
+      "Destination": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "Channel"
+            ],
+            "properties": {
+              "Channel": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "NewChannel"
+            ],
+            "properties": {
+              "NewChannel": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "Thread"
+            ],
+            "properties": {
+              "Thread": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "NewestFirst",
+          "OldestFirst"
+        ]
+      },
+      "Failure": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "recipient",
+          "turn_id",
+          "post"
+        ],
+        "properties": {
+          "post": {
+            "$ref": "#/components/schemas/PostPreview"
+          },
+          "recipient": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "turn_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Operation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "create_channel"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/CreateChannel"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "list_channels"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/ChannelQuery"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/Post"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "list_threads"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/ThreadQuery"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "search_posts"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/PostQuery"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "read_thread"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/ReadThread"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "read_post"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/ReadPost"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "params",
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "set_subscription"
+                ]
+              },
+              "params": {
+                "$ref": "#/components/schemas/Subscription"
+              }
+            }
+          }
+        ]
+      },
+      "PageRequest": {
+        "type": "object",
+        "required": [
+          "limit"
+        ],
+        "properties": {
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          }
+        }
+      },
+      "Page_ChannelSummary": {
+        "type": "object",
+        "required": [
+          "n_returned",
+          "has_more",
+          "results"
+        ],
+        "properties": {
+          "has_more": {
+            "type": "boolean"
+          },
+          "n_returned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "channel_name",
+                "created_at",
+                "created_by",
+                "message_count"
+              ],
+              "properties": {
+                "channel_name": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_message_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "message_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "Page_PostPreview": {
+        "type": "object",
+        "required": [
+          "n_returned",
+          "has_more",
+          "results"
+        ],
+        "properties": {
+          "has_more": {
+            "type": "boolean"
+          },
+          "n_returned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PostMetadata"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "text_preview",
+                    "n_chars",
+                    "truncated"
+                  ],
+                  "properties": {
+                    "n_chars": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "text_preview": {
+                      "type": "string"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Page_ThreadSummary": {
+        "type": "object",
+        "required": [
+          "n_returned",
+          "has_more",
+          "results"
+        ],
+        "properties": {
+          "has_more": {
+            "type": "boolean"
+          },
+          "n_returned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "thread_id",
+                "root_post",
+                "reply_count",
+                "last_activity_at"
+              ],
+              "properties": {
+                "last_activity_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "latest_reply": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PostPreview"
+                    }
+                  ]
+                },
+                "reply_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "root_post": {
+                  "$ref": "#/components/schemas/PostPreview"
+                },
+                "thread_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Post": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "destination",
+          "text",
+          "agents_to_notify"
+        ],
+        "properties": {
+          "agents_to_notify": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Destination"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "PostContent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PostMetadata"
+          },
+          {
+            "type": "object",
+            "required": [
+              "text",
+              "n_chars",
+              "next_offset_chars"
+            ],
+            "properties": {
+              "n_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "next_offset_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "PostMetadata": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "channel_name",
+          "author",
+          "thread_id",
+          "created_at"
+        ],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "channel_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "thread_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PostPreview": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PostMetadata"
+          },
+          {
+            "type": "object",
+            "required": [
+              "text_preview",
+              "n_chars",
+              "truncated"
+            ],
+            "properties": {
+              "n_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text_preview": {
+                "type": "string"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "PostQuery": {
+        "type": "object",
+        "required": [
+          "page",
+          "max_chars_per_post"
+        ],
+        "properties": {
+          "after_message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "channel_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_chars_per_post": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageRequest"
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReadPost": {
+        "type": "object",
+        "required": [
+          "message_id",
+          "offset_chars",
+          "limit_chars"
+        ],
+        "properties": {
+          "limit_chars": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "message_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offset_chars": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "ReadThread": {
+        "type": "object",
+        "required": [
+          "thread_id",
+          "page",
+          "max_chars_per_post"
+        ],
+        "properties": {
+          "max_chars_per_post": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageRequest"
+          },
+          "thread_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Registration": {
+        "type": "object",
+        "required": [
+          "members"
+        ],
+        "properties": {
+          "members": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "Subscription": {
+        "type": "object",
+        "required": [
+          "target",
+          "change"
+        ],
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/SubscriptionChange"
+          },
+          "target": {
+            "$ref": "#/components/schemas/SubscriptionTarget"
+          },
+          "target_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SubscriptionChange": {
+        "type": "string",
+        "enum": [
+          "Subscribe",
+          "Unsubscribe"
+        ]
+      },
+      "SubscriptionState": {
+        "type": "object",
+        "required": [
+          "channel_name",
+          "target_agent",
+          "enabled"
+        ],
+        "properties": {
+          "channel_name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "target_agent": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "SubscriptionTarget": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "Channel"
+            ],
+            "properties": {
+              "Channel": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "Thread"
+            ],
+            "properties": {
+              "Thread": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "ThreadPage": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Page_PostPreview"
+          },
+          {
+            "type": "object",
+            "required": [
+              "root_post"
+            ],
+            "properties": {
+              "root_post": {
+                "$ref": "#/components/schemas/PostPreview"
+              }
+            }
+          }
+        ]
+      },
+      "ThreadQuery": {
+        "type": "object",
+        "required": [
+          "channel_name",
+          "sort",
+          "direction",
+          "page",
+          "max_chars_per_post"
+        ],
+        "properties": {
+          "channel_name": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "max_chars_per_post": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageRequest"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/ThreadSort"
+          }
+        }
+      },
+      "ThreadSort": {
+        "type": "string",
+        "enum": [
+          "created",
+          "activity"
+        ]
+      },
+      "Watch": {
+        "type": "object",
+        "required": [
+          "caller",
+          "turn_id"
+        ],
+        "properties": {
+          "caller": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "turn_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "adminToken": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "boardToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

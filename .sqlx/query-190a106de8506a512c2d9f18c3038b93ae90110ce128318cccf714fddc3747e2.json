@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO members(board,id,path) SELECT $1,input.id,input.path\n        FROM unnest($2::uuid[],$3::text[]) AS input(id,path) ON CONFLICT DO NOTHING\n    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "190a106de8506a512c2d9f18c3038b93ae90110ce128318cccf714fddc3747e2"
+}
