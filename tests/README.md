@@ -26,7 +26,9 @@ and sql-negative separately. The runtime checks need `psql` on PATH.
 For native tests, start Pigeon, set PIGEON_URL and PIGEON_ADMIN_TOKEN, then run
 `scripts/compat.sh 0.171.0`. This downloads the pinned upstream source, adds our
 integration test to its client crate, and runs the actual client with upstream's
-Cargo.lock. Upstream sources and their dependency graph are not substituted.
+Cargo.lock. Release tags leave path-package version labels at 0.0.0; preparation
+aligns only those labels with their manifests so `--locked` works. Source code,
+registry/git dependency versions and checksums remain unchanged.
 The upstream build is substantial, so CI caches its dependencies and output.
 
 Pins are full commit SHAs in `tests/compat/pins.json`. Source fingerprints describe

@@ -4,10 +4,11 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import shutil
-import subprocess
 import tarfile
 import tempfile
+import tomllib
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -55,6 +56,27 @@ def changes(before, after):
     return sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
 
 
+def repair_workspace_versions(root):
+    """Release tags change workspace.version without updating path-package lock labels."""
+    workspace = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]
+    versions = {}
+    for pattern in workspace["members"]:
+        for member in root.glob(pattern):
+            package = tomllib.loads((member / "Cargo.toml").read_text())["package"]
+            version = package["version"]
+            if isinstance(version, dict) and version.get("workspace"):
+                version = workspace["package"]["version"]
+            versions[package["name"]] = version
+    lockfile = root / "Cargo.lock"
+    blocks = lockfile.read_text().split("[[package]]")
+    for index in range(1, len(blocks)):
+        package = tomllib.loads("[[package]]" + blocks[index])["package"][0]
+        version = versions.get(package["name"])
+        if "source" not in package and version and version != package["version"]:
+            blocks[index] = re.sub(r'^version = "[^"]+"$', f'version = "{version}"', blocks[index], count=1, flags=re.MULTILINE)
+    lockfile.write_text("[[package]]".join(blocks))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["prepare", "fingerprint", "drift"])
@@ -66,6 +88,7 @@ def main():
     revision = args.revision or pins["versions"][version]
     source = fetch(revision)
     if args.command == "prepare":
+        repair_workspace_versions(source / "codex-rs")
         shutil.copyfile(ROOT / "tests/compat/client.rs", source / "codex-rs/agent-message-board-client/tests/pigeon.rs")
         print(source / "codex-rs")
         return

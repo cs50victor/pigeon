@@ -10,6 +10,7 @@ if [[ -n "${CODEX_REVISION:-}" ]]; then
 fi
 source_dir=$(uv run --python 3.12 scripts/upstream.py prepare "${upstream_args[@]}")
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/.cache/codex-target}"
+export CARGO_NET_GIT_FETCH_WITH_CLI=true
 cd "$source_dir"
 cargo check --locked -p codex-agent-message-board-client --test pigeon
 cargo test --locked -p codex-agent-message-board-client --test pigeon "${PIGEON_TEST_FILTER:-}" -- --test-threads=1

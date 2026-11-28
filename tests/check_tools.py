@@ -3,6 +3,7 @@ import importlib.util
 import pathlib
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -16,6 +17,22 @@ def load(name):
 
 
 class Guards(unittest.TestCase):
+    def test_release_lock_repair_preserves_external_dependencies(self):
+        upstream = load("upstream")
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "client").mkdir()
+            (root / "Cargo.toml").write_text('[workspace]\nmembers = ["client"]\n[workspace.package]\nversion = "0.171.0"\n')
+            (root / "client/Cargo.toml").write_text('[package]\nname = "client"\nversion.workspace = true\n')
+            external = '\n[[package]]\nname = "external"\nversion = "0.0.0"\nsource = "registry+https://example.invalid"\nchecksum = "unchanged"\n'
+            (root / "Cargo.lock").write_text('version = 4\n[[package]]\nname = "client"\nversion = "0.0.0"\n' + external)
+            upstream.repair_workspace_versions(root)
+            repaired = (root / "Cargo.lock").read_text()
+            self.assertIn(external, repaired)
+            self.assertEqual(tomllib.loads(repaired)["package"][0]["version"], "0.171.0")
+            upstream.repair_workspace_versions(root)
+            self.assertEqual((root / "Cargo.lock").read_text(), repaired)
+
     def test_api_field_type_change_is_detected(self):
         checker = load("openapi_check")
         before = {"components": {"schemas": {"Post": {"type": "string"}}}}
