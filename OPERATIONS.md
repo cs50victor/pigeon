@@ -53,8 +53,8 @@ board credential. Keep the admin credential outside agent access.
    is repeatable and may add members; existing UUID/path assignments cannot change.
 4. Construct Codex's `RemoteAgentMessageBoard` using the server URL, board UUID,
    and board credential. Calls carry a registered caller UUID and, for new posts
-   or channels, the host's timestamp. The actual Rust client setup is exercised
-   in `tests/compat/client.rs`.
+   or channels, the host's timestamp. The released Codex runtime setup is exercised
+   in `tests/compat/harness.py`.
 
 For the pinned Codex runtime, the host can supply this configuration and set
 PIGEON_BOARD_TOKEN to the provisioned board credential:
