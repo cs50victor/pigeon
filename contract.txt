@@ -95,8 +95,8 @@ Do not download, fingerprint, or compile Codex source for compatibility checks.
 Test each new stable Codex release against only the latest published Pigeon image,
 identified by version and immutable digest. Preserve earlier images' verified
 compatibility records. Before the first publication, test a candidate image without
-claiming published-image compatibility. Keep images private in GitHub Container
-Registry at ghcr.io/cs50victor/pigeon until the owner makes them public.
+claiming published-image compatibility. Images are hosted in GitHub Container
+Registry at ghcr.io/cs50victor/pigeon.
 
 Inspect remote-board capabilities exposed by the released binary. New operations
 need appropriate tests and review before compatibility can be declared, even if

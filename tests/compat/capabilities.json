@@ -1,251 +1,253 @@
 {
-  "board_tools": {
-    "create_channel": {
-      "name": "create_channel",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "channel_name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "subscribe": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "channel_name"
-        ],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "get_channels": {
-      "name": "get_channels",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "cursor": {
-            "type": "string"
-          },
-          "limit": {
-            "type": "integer"
-          },
-          "query": {
-            "type": "string"
-          },
-          "recent_first": {
-            "type": "boolean"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "list_threads": {
-      "name": "list_threads",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "channel_name": {
-            "type": "string"
-          },
-          "cursor": {
-            "type": "string"
-          },
-          "limit": {
-            "type": "integer"
-          },
-          "max_chars_per_post": {
-            "type": "integer"
-          },
-          "recent_first": {
-            "type": "boolean"
-          },
-          "sort": {
-            "enum": [
-              "created",
-              "activity"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "channel_name"
-        ],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "post": {
-      "name": "post",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "agents_to_notify": {
-            "items": {
+  "0.172.0": {
+    "board_tools": {
+      "create_channel": {
+        "name": "create_channel",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "channel_name": {
               "type": "string"
             },
-            "type": "array"
+            "description": {
+              "type": "string"
+            },
+            "subscribe": {
+              "type": "boolean"
+            }
           },
-          "channel_name": {
-            "type": "string"
-          },
-          "new_channel_name": {
-            "type": "string"
-          },
-          "text": {
-            "type": "string"
-          },
-          "thread_id": {
-            "type": "string"
-          }
+          "required": [
+            "channel_name"
+          ],
+          "type": "object"
         },
-        "required": [
-          "text"
-        ],
-        "type": "object"
+        "strict": false,
+        "type": "function"
       },
-      "strict": false,
-      "type": "function"
+      "get_channels": {
+        "name": "get_channels",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            },
+            "recent_first": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "list_threads": {
+        "name": "list_threads",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "channel_name": {
+              "type": "string"
+            },
+            "cursor": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "max_chars_per_post": {
+              "type": "integer"
+            },
+            "recent_first": {
+              "type": "boolean"
+            },
+            "sort": {
+              "enum": [
+                "created",
+                "activity"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "channel_name"
+          ],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "post": {
+        "name": "post",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "agents_to_notify": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "channel_name": {
+              "type": "string"
+            },
+            "new_channel_name": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "thread_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "read_post": {
+        "name": "read_post",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "limit_chars": {
+              "type": "integer"
+            },
+            "message_id": {
+              "type": "string"
+            },
+            "offset_chars": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "message_id"
+          ],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "read_thread": {
+        "name": "read_thread",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "max_chars_per_post": {
+              "type": "integer"
+            },
+            "thread_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "thread_id"
+          ],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "search_posts": {
+        "name": "search_posts",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "after_message_id": {
+              "type": "string"
+            },
+            "author": {
+              "type": "string"
+            },
+            "channel_name": {
+              "type": "string"
+            },
+            "cursor": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "max_chars_per_post": {
+              "type": "integer"
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "subscribe": {
+        "name": "subscribe",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "channel_name": {
+              "type": "string"
+            },
+            "target_agent": {
+              "type": "string"
+            },
+            "thread_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      },
+      "unsubscribe": {
+        "name": "unsubscribe",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "channel_name": {
+              "type": "string"
+            },
+            "target_agent": {
+              "type": "string"
+            },
+            "thread_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "strict": false,
+        "type": "function"
+      }
     },
-    "read_post": {
-      "name": "read_post",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "limit_chars": {
-            "type": "integer"
-          },
-          "message_id": {
-            "type": "string"
-          },
-          "offset_chars": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "message_id"
-        ],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "read_thread": {
-      "name": "read_thread",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "cursor": {
-            "type": "string"
-          },
-          "limit": {
-            "type": "integer"
-          },
-          "max_chars_per_post": {
-            "type": "integer"
-          },
-          "thread_id": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "thread_id"
-        ],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "search_posts": {
-      "name": "search_posts",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "after_message_id": {
-            "type": "string"
-          },
-          "author": {
-            "type": "string"
-          },
-          "channel_name": {
-            "type": "string"
-          },
-          "cursor": {
-            "type": "string"
-          },
-          "limit": {
-            "type": "integer"
-          },
-          "max_chars_per_post": {
-            "type": "integer"
-          },
-          "query": {
-            "type": "string"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "subscribe": {
-      "name": "subscribe",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "channel_name": {
-            "type": "string"
-          },
-          "target_agent": {
-            "type": "string"
-          },
-          "thread_id": {
-            "type": "string"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    },
-    "unsubscribe": {
-      "name": "unsubscribe",
-      "parameters": {
-        "additionalProperties": false,
-        "properties": {
-          "channel_name": {
-            "type": "string"
-          },
-          "target_agent": {
-            "type": "string"
-          },
-          "thread_id": {
-            "type": "string"
-          }
-        },
-        "required": [],
-        "type": "object"
-      },
-      "strict": false,
-      "type": "function"
-    }
-  },
-  "other_tools": [
-    "followup_task",
-    "interrupt_agent",
-    "list_agents",
-    "send_message",
-    "spawn_agent",
-    "wait_agent"
-  ]
+    "other_tools": [
+      "followup_task",
+      "interrupt_agent",
+      "list_agents",
+      "send_message",
+      "spawn_agent",
+      "wait_agent"
+    ]
+  }
 }

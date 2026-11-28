@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
+  packages: read
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
@@ -28,6 +30,7 @@ jobs:
         run: |
           if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
             uv run --python 3.12 scripts/migration_guard.py "$BASE_SHA"
+            uv run --python 3.12 scripts/releases.py validate --base "$BASE_SHA"
           fi
   postgres:
     runs-on: ubuntu-latest

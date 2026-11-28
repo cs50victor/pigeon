@@ -1,0 +1,51 @@
+name: Publish Pigeon image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: publish-pigeon-image
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/checks.yml
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      packages: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PIGEON_URL: http://127.0.0.1:8080
+      PIGEON_ADMIN_TOKEN: pigeon-release-admin-token-for-tests-only
+      PIGEON_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: .cache/codex-binaries
+          key: codex-binary-${{ runner.os }}-${{ runner.arch }}-release-${{ hashFiles('tests/compat/binaries.json') }}
+      - name: Authenticate to GHCR
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+      - name: Verify exact candidate, publish image, and record its digest
+        run: uv run --python 3.12 scripts/publish_image.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-release-evidence
+          include-hidden-files: true
+          path: |
+            .cache/release.json
+            .cache/release-compose.log
+            .cache/compat-artifacts/
+            .cache/codex-binaries/**/verified.json

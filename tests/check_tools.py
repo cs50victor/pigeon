@@ -36,7 +36,7 @@ class Guards(unittest.TestCase):
 
     def test_binary_capability_changes_and_coverage_require_review(self):
         checker = load("capabilities")
-        baseline = json.loads(checker.BASELINE.read_text())
+        baseline = checker.baseline_for("0.172.0")
         tools = [{"type": "namespace", "name": "collaboration", "tools": list(baseline["board_tools"].values())}]
         changed = copy.deepcopy(tools)
         changed[0]["tools"][0]["description"] = "Harmless wording edit"
@@ -47,7 +47,22 @@ class Guards(unittest.TestCase):
         changed[0]["tools"][0]["parameters"]["required"].append("new_argument")
         self.assertTrue(checker.inspect_tools(changed, baseline)[1]["changed"])
         with self.assertRaisesRegex(AssertionError, "missing successful native"):
-            checker.check_coverage(set())
+            checker.check_coverage(set(), "0.172.0")
+
+    def test_capability_updates_preserve_older_client_baselines(self):
+        checker = load("capabilities")
+        older = {"board_tools": {"post": {}}, "other_tools": []}
+        newer = {"board_tools": {"post": {}, "update_channel": {}}, "other_tools": []}
+        with tempfile.TemporaryDirectory() as directory:
+            baseline = pathlib.Path(directory) / "capabilities.json"
+            baseline.write_text(json.dumps({"0.172.0": older, "0.173.0": newer}))
+            with mock.patch.object(checker, "BASELINE", baseline):
+                checker.check_coverage({"post"}, "0.172.0")
+                self.assertEqual(checker.baseline_for("0.174.0"), newer)
+                with self.assertRaisesRegex(AssertionError, "update_channel"):
+                    checker.check_coverage({"post"}, "0.173.0")
+                with self.assertRaisesRegex(ValueError, "No reviewed"):
+                    checker.baseline_for("0.171.0")
 
     def test_api_field_type_change_is_detected(self):
         checker = load("openapi_check")

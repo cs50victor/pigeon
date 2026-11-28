@@ -38,8 +38,16 @@ def fetch(version, candidate=False):
                 text=True,
             )
         )
+        if (
+            release["draft"]
+            or release["prerelease"]
+            or release["tag_name"] != f"rust-v{version}"
+        ):
+            raise ValueError("Expected a stable Codex release")
         asset = next(a for a in release["assets"] if a["name"] == name + ".tar.gz")
         digest = asset["digest"]
+        if version in pins and digest != pins[version][target]:
+            raise ValueError("Reviewed release binary checksum changed")
     else:
         digest = pins[version][target]
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest or ""):

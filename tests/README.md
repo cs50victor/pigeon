@@ -14,14 +14,15 @@ skipping assertions or weakening expectations.
 | Real Codex client, access boundaries, Unicode search, pagination, subscriptions and SSE | `scripts/compat.sh` |
 | Actual populated image upgrades | `tests/image_upgrade.py` |
 | Existing migrations remain immutable | `scripts/migration_guard.py BASE_SHA` |
+| New/changed native tool schemas and successful coverage of every board tool | `scripts/capabilities.py`, `tests/compat/native.py` |
+| Release selection, immutable image records, backward checks, PR/issue reporting | `tests/test_releases.py`, `scripts/releases.py validate --base BASE_SHA` |
 
 Use a disposable PostgreSQL administrator connection as DATABASE_URL for runtime
 and SQL checks. Runtime checks create and drop uniquely named databases. Never
 point test commands at a production database. The static job migrates its supplied
 database. Test credentials in workflows are for disposable services only.
 
-Run `scripts/ci.sh tools` for the independent guard checks. Once implementation
-exists, install sqlx-cli 0.8.6 with PostgreSQL support and run static, runtime,
+Run `scripts/ci.sh tools` for the independent guard checks. Install sqlx-cli 0.8.6 with PostgreSQL support and run static, runtime,
 and sql-negative separately. The runtime checks need `psql` on PATH.
 
 For native tests, start Pigeon, set PIGEON_URL and PIGEON_ADMIN_TOKEN, then run
@@ -29,6 +30,11 @@ For native tests, start Pigeon, set PIGEON_URL and PIGEON_ADMIN_TOKEN, then run
 verifies its checked-in SHA-256 digest and version, and runs `codex app-server`.
 No Codex source is compiled and no real model or API key is used. Pigeon's Docker
 image is still built normally.
+
+To validate OpenAPI requests and responses against that same running server, run
+`uv run --locked --python 3.12 tests/openapi_runtime.py` with PIGEON_URL and
+PIGEON_ADMIN_TOKEN set. Without PIGEON_URL, this test starts a local server and
+creates a disposable database using DATABASE_URL.
 
 A local Responses endpoint supplies scripted tool calls. Codex executes its real
 native board tools, HTTP client, and active-turn notification receiver against
@@ -58,9 +64,40 @@ tested. No Codex source is downloaded, fingerprinted, or compiled.
 Scheduled checks test the latest stable Codex release. Compatibility belongs to a
 specific Pigeon image version and digest: a passing new client needs a reviewed
 record, not a new image. New remote operations require coverage before support is
-claimed. The image/automation layer will add published-image selection, capability
-review, compatibility PRs, and deduplicated failure issues. Until an image exists,
-validation uses a candidate built from the working tree without claiming a release.
+claimed. `latest-codex-release.yml` resolves the latest published image from its
+GitHub release's `release.json`, pulls its immutable digest, and checks container
+identity before running the actual Codex binary. A pass opens a compatibility PR;
+a failure opens or reopens one issue per client/image pair. Previously verified
+records remain intact. Until an image exists, validation uses a candidate built
+from the working tree without claiming a release. Already reviewed pairs are skipped.
+
+`tests/compat/capabilities.json` records the native tool names and input schemas
+observed from the released runtime, keyed by the release that introduced them.
+A client uses the newest reviewed baseline at or below its version; newer
+capabilities therefore do not invalidate backward checks for older clients.
+Description-only changes are ignored. Every
+board tool must have a successful native call in the suite. Unknown collaboration
+tools require review: classify agent-only tools explicitly, or add board coverage
+before updating the baseline. Known agent-only tools are excluded. This catches
+exposed interface changes; the runtime/HTTP assertions cover behavior, not every
+possible semantic change.
+
+`publish-image.yml` is a manual release from main. It runs all contract gates,
+compares migration and compatibility history with the previous published release,
+builds one candidate image, tests every supported Codex binary against that exact
+image, then pushes it and verifies its pulled digest. It reserves the version tag
+before the push so a partial failure cannot silently replace a version. Its release
+manifest records all tested clients, image identity, source revision, and run URL.
+The scheduled check incorporates those backward-test results into its review PR.
+No image bump is needed when a new Codex release passes an existing image.
+
+Automation needs repository Settings → Actions → General → “Allow GitHub Actions
+to create and approve pull requests” enabled; workflows only create PRs. A PR
+created with GITHUB_TOKEN does not trigger pull_request CI, so the reporter
+explicitly dispatches `checks.yml` on its new branch. Workflows never merge PRs.
+Release and scheduled workflows must be merged into main before GitHub can
+register their manual/scheduled triggers. GHCR package visibility is independent
+of repository visibility; the owner may make the Pigeon package public.
 
 `tests/deployment.py` builds a disposable image and verifies Compose volume
 persistence, container replacement, a separately configured PostgreSQL URL, and
