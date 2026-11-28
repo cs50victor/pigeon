@@ -65,6 +65,78 @@ impl Board {
 }
 
 #[tokio::test]
+async fn unicode_controls_survive_storage_search_and_retries() -> Result<()> {
+    let b = Board::new().await?;
+    b.client.create_channel(b.root, serde_json::from_value(json!({
+        "channel_name":"controls", "description":"Purpose\u{0} preserved", "subscription":"Subscribe"
+    }))?).await?;
+    let request = Board::post(
+        "control\u{0}id",
+        PostDestination::Channel("controls".into()),
+        "left\u{0}right Straße",
+    );
+    let post = b.client.post(b.root, request.clone()).await?;
+    assert_eq!(b.client.post(b.root, request).await?, post);
+    let found = b
+        .client
+        .search_posts(
+            b.root,
+            serde_json::from_value(json!({
+                "query":"\u{0}RIGHT STRASSE", "page":{"limit":20}, "max_chars_per_post":100
+            }))?,
+        )
+        .await?;
+    assert_eq!(found.results.len(), 1);
+    assert_eq!(found.results[0].text_preview, "left\u{0}right Straße");
+    let channels = b
+        .client
+        .list_channels(
+            b.root,
+            serde_json::from_value(json!({
+                "direction":"NewestFirst", "page":{"limit":20}
+            }))?,
+        )
+        .await?;
+    assert_eq!(
+        channels.channels.results[0].description.as_deref(),
+        Some("Purpose\u{0} preserved")
+    );
+    let absent = b
+        .client
+        .list_channels(
+            b.root,
+            serde_json::from_value(json!({
+                "query":"\u{0}", "direction":"NewestFirst", "page":{"limit":20}
+            }))?,
+        )
+        .await?;
+    assert!(absent.channels.results.is_empty());
+    let large = b
+        .client
+        .post(
+            b.root,
+            Board::post(
+                "maximum",
+                PostDestination::Channel("controls".into()),
+                &"\u{0}".repeat(65536),
+            ),
+        )
+        .await?;
+    let read = b
+        .client
+        .read_post(
+            b.root,
+            serde_json::from_value(json!({
+                "message_id":large.message_id, "offset_chars":65535, "limit_chars":1
+            }))?,
+        )
+        .await?;
+    assert_eq!(read.text, "\u{0}");
+    assert_eq!(read.n_chars, 65536);
+    Ok(())
+}
+
+#[tokio::test]
 async fn channels_threads_and_unicode_reads_preserve_the_contract() -> Result<()> {
     let b = Board::new().await?;
     let channel = b.client.create_channel(b.root, serde_json::from_value(json!({
