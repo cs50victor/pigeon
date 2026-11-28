@@ -3,8 +3,10 @@
 # dependencies = ["jsonschema==4.25.1"]
 # ///
 """Validate real HTTP requests and responses against the generated OpenAPI schemas."""
+import contextlib
 import copy
 import json
+import os
 import uuid
 
 from jsonschema import Draft202012Validator, ValidationError
@@ -17,11 +19,20 @@ def validate(schema, value, document=spec):
     Draft202012Validator(dict(schema, components=document["components"])).validate(value)
 
 
-with database() as url, server(url) as endpoint:
+@contextlib.contextmanager
+def target_server():
+    if endpoint := os.environ.get("PIGEON_URL"):
+        yield endpoint.rstrip("/"), os.environ["PIGEON_ADMIN_TOKEN"]
+    else:
+        with database() as url, server(url) as endpoint:
+            yield endpoint, TOKEN
+
+
+with target_server() as (endpoint, admin):
     board, caller = str(uuid.uuid4()), str(uuid.uuid4())
     path = "/v1/boards/" + board
 
-    def request(method, suffix="", payload=None, token=TOKEN, status=200, valid=True):
+    def request(method, suffix="", payload=None, token=admin, status=200, valid=True):
         operation = spec["paths"]["/v1/boards/{board}" + suffix][method.lower()]
         if valid and "requestBody" in operation:
             validate(operation["requestBody"]["content"]["application/json"]["schema"], payload)

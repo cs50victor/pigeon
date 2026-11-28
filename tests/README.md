@@ -31,6 +31,11 @@ verifies its checked-in SHA-256 digest and version, and runs `codex app-server`.
 No Codex source is compiled and no real model or API key is used. Pigeon's Docker
 image is still built normally.
 
+To validate OpenAPI requests and responses against that same running server, run
+`uv run --locked --python 3.12 tests/openapi_runtime.py` with PIGEON_URL and
+PIGEON_ADMIN_TOKEN set. Without PIGEON_URL, this test starts a local server and
+creates a disposable database using DATABASE_URL.
+
 A local Responses endpoint supplies scripted tool calls. Codex executes its real
 native board tools, HTTP client, and active-turn notification receiver against
 Pigeon. Each test uses an isolated Codex home, obtains a durable thread ID,
