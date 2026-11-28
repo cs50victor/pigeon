@@ -1,0 +1,48 @@
+name: Released Codex runtime
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      candidate:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PIGEON_URL: http://127.0.0.1:8080
+      PIGEON_ADMIN_TOKEN: pigeon-integration-admin-token-for-tests-only
+      CODEX_CANDIDATE: ${{ inputs.candidate && '1' || '0' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/cache@v4
+        with:
+          path: .cache/codex-binaries
+          key: codex-binary-${{ runner.os }}-${{ inputs.version }}-${{ hashFiles('tests/compat/binaries.json') }}
+      - name: Start disposable server and PostgreSQL
+        run: docker compose up -d --build --wait
+      - name: Exercise released native tools and HTTP edge cases
+        env:
+          CODEX_VERSION: ${{ inputs.version }}
+        run: scripts/compat.sh "$CODEX_VERSION"
+      - name: Preserve server logs
+        if: always()
+        run: docker compose logs --no-color > compose.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-runtime-logs-${{ inputs.version }}
+          include-hidden-files: true
+          path: |
+            compose.log
+            .cache/compat-artifacts/
+            .cache/codex-binaries/**/verified.json
+      - if: always()
+        run: docker compose down -v
