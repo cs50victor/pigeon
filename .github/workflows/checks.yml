@@ -61,7 +61,6 @@ jobs:
     uses: ./.github/workflows/client.yml
     with:
       version: '0.171.0'
-      negative-control: true
   deployment:
     runs-on: ubuntu-latest
     timeout-minutes: 30

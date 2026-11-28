@@ -1,10 +1,11 @@
 """Negative controls: prove that the guards reject changed contracts and migrations."""
 import importlib.util
+import json
 import pathlib
 import subprocess
 import tempfile
-import tomllib
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -17,23 +18,20 @@ def load(name):
 
 
 class Guards(unittest.TestCase):
-    def test_release_lock_repair_preserves_external_dependencies(self):
-        upstream = load("upstream")
+    def test_corrupt_binary_archive_is_rejected_before_execution(self):
+        downloader = load("codex_binary")
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            (root / "client").mkdir()
-            (root / "client/src").mkdir()
-            (root / "client/src/lib.rs").touch()
-            (root / "Cargo.toml").write_text('[workspace]\nmembers = ["client"]\n[workspace.package]\nversion = "0.171.0"\n')
-            (root / "client/Cargo.toml").write_text('[package]\nname = "client"\nversion.workspace = true\n')
-            external = '\n[[package]]\nname = "external"\nversion = "0.0.0"\nsource = "registry+https://example.invalid"\nchecksum = "unchanged"\n'
-            (root / "Cargo.lock").write_text('version = 4\n[[package]]\nname = "client"\nversion = "0.0.0"\n' + external)
-            upstream.repair_workspace_versions(root)
-            repaired = (root / "Cargo.lock").read_text()
-            self.assertIn(external, repaired)
-            self.assertEqual(tomllib.loads(repaired)["package"][0]["version"], "0.171.0")
-            upstream.repair_workspace_versions(root)
-            self.assertEqual((root / "Cargo.lock").read_text(), repaired)
+            pins = root / "tests/compat/binaries.json"
+            pins.parent.mkdir(parents=True)
+            pins.write_text(json.dumps({"0.171.0": {"x86_64-unknown-linux-musl": "sha256:" + "0" * 64}}))
+            archive = root / ".cache/codex-binaries/0.171.0/x86_64-unknown-linux-musl/release.tar.gz"
+            archive.parent.mkdir(parents=True)
+            archive.write_bytes(b"deliberately corrupted archive")
+            with mock.patch.object(downloader, "ROOT", root), mock.patch.object(downloader.platform, "system", return_value="Linux"), mock.patch.object(downloader.platform, "machine", return_value="x86_64"):
+                with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                    downloader.fetch("0.171.0")
+            self.assertFalse((archive.parent / "codex-x86_64-unknown-linux-musl").exists())
 
     def test_api_field_type_change_is_detected(self):
         checker = load("openapi_check")

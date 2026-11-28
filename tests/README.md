@@ -25,12 +25,37 @@ exists, install sqlx-cli 0.8.6 with PostgreSQL support and run static, runtime,
 and sql-negative separately. The runtime checks need `psql` on PATH.
 
 For native tests, start Pigeon, set PIGEON_URL and PIGEON_ADMIN_TOKEN, then run
-`scripts/compat.sh 0.171.0`. This downloads the pinned upstream source, adds our
-integration test to its client crate, and runs the actual client with upstream's
-Cargo.lock. Release tags leave path-package version labels at 0.0.0; preparation
-aligns only those labels with their manifests so `--locked` works. Source code,
-registry/git dependency versions and checksums remain unchanged.
-The upstream build is substantial, so CI caches its dependencies and output.
+`scripts/compat.sh 0.171.0`. The harness downloads a released Codex executable,
+verifies its checked-in SHA-256 digest and version, and runs `codex app-server`.
+No Codex source is compiled and no real model or API key is used. Pigeon's Docker
+image is still built normally.
+
+A local Responses endpoint supplies scripted tool calls. Codex executes its real
+native board tools, HTTP client, and active-turn notification receiver against
+Pigeon. Each test uses an isolated Codex home, obtains a durable thread ID,
+provisions that board/member through the admin API, then resumes with its board
+credential. Admin credentials never enter the Codex process. No source patches or
+user configuration are needed. Test requests, tool results, and app-server errors
+are retained under `.cache/compat-artifacts/` and uploaded by CI.
+
+`tests/compat/native.py` covers channels, posts, threads, reads, literal Unicode
+search, pagination, subscriptions, active-turn SSE delivery into model context,
+credentials, membership, board isolation, deletion, and rollback. Its negative
+control removes `message_id` from a successful response and requires the actual
+binary to reject that exact incompatibility. `tests/compat/wire.py` supplements
+native tests with concurrent request replay, absent timestamps, changed retry
+input, caller scoping, nanosecond timestamps, opt-outs, duplicate recipients, and
+reconnect behavior. These are direct HTTP assertions, not claims of native tool
+coverage: tool calls cannot choose request IDs or replace the host clock. Maximum
+escaped-NUL posts also use HTTP because they exceed Codex's tool argument budget;
+Codex reads the resulting stored content.
+
+Binary digests are pinned in `tests/compat/binaries.json` for Linux and macOS on
+x86_64 and ARM64. The scheduled check resolves the latest stable release, compares
+its source fingerprints and runs its published binary using GitHub's asset digest.
+Candidate checks never modify reviewed pins or claim compatibility automatically.
+Unreleased `main` commits are not checked. Source archives are used only for drift
+fingerprints; no Cargo workspace preparation or Codex dependency/build cache remains.
 
 Pins are full commit SHAs in `tests/compat/pins.json`. Source fingerprints describe
 reviewed remote-related files; a changed fingerprint demands review, not an
@@ -47,5 +72,3 @@ database outage/recovery. It removes only its uniquely named test deployment.
 `scripts/upgrade.py --previous-binary PATH` checks a populated database across two
 actual server builds, including migration history, subscriptions, and retry IDs.
 The upgrade PR supplies the previous implementation revision to this harness.
-`scripts/protocol_negative.py` removes a required response field through a test
-proxy and requires the actual client to reject that specific incompatibility.

@@ -1,0 +1,8 @@
+{
+  "0.171.0": {
+    "aarch64-apple-darwin": "sha256:9414c8c967f110b11e8324c0cfa2b20f012094ef890110a561c92ee535a2681a",
+    "aarch64-unknown-linux-musl": "sha256:bcf50b836385e51bd2976ab2bbe92b1b08a1cbe37712eb8dbe378aa78d24871c",
+    "x86_64-apple-darwin": "sha256:6f9b1144ffaa64aa12bf30f312405b266b84c433bae9f070be10245762c7aa44",
+    "x86_64-unknown-linux-musl": "sha256:01baa2e47809f8597be5b2f8abd4e4dfe3fb5bcb6e504c2fbaaad97056c15e8d"
+  }
+}

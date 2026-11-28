@@ -1,14 +1,11 @@
-name: Real Codex client
+name: Released Codex runtime
 on:
   workflow_call:
     inputs:
       version:
         type: string
         required: true
-      revision:
-        type: string
-        default: ''
-      negative-control:
+      candidate:
         type: boolean
         default: false
 permissions:
@@ -16,40 +13,36 @@ permissions:
 jobs:
   compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       PIGEON_URL: http://127.0.0.1:8080
       PIGEON_ADMIN_TOKEN: pigeon-integration-admin-token-for-tests-only
-      CARGO_PROFILE_DEV_DEBUG: 0
-      CARGO_PROFILE_TEST_DEBUG: 0
-      CODEX_REVISION: ${{ inputs.revision }}
+      CODEX_CANDIDATE: ${{ inputs.candidate && '1' || '0' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler libssl-dev pkg-config
       - uses: actions/cache@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            .cache/codex-target
-          key: codex-${{ runner.os }}-${{ hashFiles('tests/compat/pins.json', 'rust-toolchain.toml') }}
+          path: .cache/codex-binaries
+          key: codex-binary-${{ runner.os }}-${{ inputs.version }}-${{ hashFiles('tests/compat/binaries.json') }}
       - name: Start disposable server and PostgreSQL
         run: docker compose up -d --build --wait
-      - name: Exercise pinned client
+      - name: Exercise released native tools and HTTP edge cases
         env:
           CODEX_VERSION: ${{ inputs.version }}
         run: scripts/compat.sh "$CODEX_VERSION"
-      - name: Prove incompatible response detection
-        if: inputs.negative-control
-        run: uv run --python 3.12 scripts/protocol_negative.py
       - name: Preserve server logs
         if: always()
         run: docker compose logs --no-color > compose.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-client-logs-${{ inputs.version }}-${{ inputs.revision }}
-          path: compose.log
+          name: native-runtime-logs-${{ inputs.version }}
+          include-hidden-files: true
+          path: |
+            compose.log
+            .cache/compat-artifacts/
+            .cache/codex-binaries/**/verified.json
       - if: always()
         run: docker compose down -v
