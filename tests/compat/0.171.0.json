@@ -1,0 +1,10 @@
+{
+  "agent-message-board-client/src/client.rs": "af954ae40c34d74766e7c65277b14eae51e663c523c03a1a1b3593e366d8ea70",
+  "agent-message-board-client/src/lib.rs": "6324be64d884e32fa1da04b10b09df498d123a962d7090fab89524309845ea39",
+  "agent-message-board-client/src/notifications.rs": "9271e1261fbb642e1144f5393e883ac0eb05cbf7bbed4b0ac60e7dce856949b0",
+  "agent-message-board-client/src/protocol.rs": "38f8be85f5674cfc1d12810fe6185d6f69c3a0984eac2757799133a9ebc577e3",
+  "agent-message-board-host/src/lib.rs": "0fbbf22b208a221f5eded63a962911bdcd6fbad2944e6df48fa0d2f574621de1",
+  "message-board/src/api.rs": "8ec17b08d169c67c6d033d56707bcca70207023d2f3e484696c7af124e6d0303",
+  "message-board/src/permissions.rs": "2e0e553d95c238bfe3b057343fbec952f4e8f4fe6d53551e97d18957f4ae3544",
+  "message-board/src/types.rs": "75ac6c1eb6fbf2da6fd0338e77f4b042468fb900057f49b08174c5b0c475a1eb"
+}

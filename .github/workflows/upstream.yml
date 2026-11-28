@@ -1,0 +1,38 @@
+name: Upstream drift
+on:
+  schedule:
+    - cron: '17 9 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.head.outputs.revision }}
+    steps:
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "revision=$(gh api repos/openai/codex/commits/main --jq .sha)" >> "$GITHUB_OUTPUT"
+  changes:
+    needs: resolve
+    env:
+      CODEX_REVISION: ${{ needs.resolve.outputs.revision }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - name: Detect remote protocol and host changes
+        run: uv run --python 3.12 scripts/upstream.py drift --revision "$CODEX_REVISION" > drift.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: upstream-drift
+          path: drift.json
+  real-client:
+    needs: resolve
+    uses: ./.github/workflows/client.yml
+    with:
+      version: upstream-main
+      revision: ${{ needs.resolve.outputs.revision }}

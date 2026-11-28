@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Prove compile-time SQL validation fails when the migrated schema is incompatible."""
+import os
+import pathlib
+import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tests"))
+from support import ROOT, database, sql
+
+with database() as url:
+    env = dict(os.environ, DATABASE_URL=url, SQLX_OFFLINE="false")
+    subprocess.run(["cargo", "sqlx", "migrate", "run"], cwd=ROOT, env=env, check=True)
+    subprocess.run(["cargo", "check", "--locked"], cwd=ROOT, env=env, check=True)
+    # Keep the SQL source unchanged: only the database column's type is incompatible.
+    sql(url, "ALTER TABLE posts ALTER COLUMN body TYPE integer USING 0")
+    subprocess.run(["cargo", "clean", "-p", "pigeon"], cwd=ROOT, env=env, check=True)
+    result = subprocess.run(["cargo", "check", "--locked"], cwd=ROOT, env=env, text=True, capture_output=True)
+    if result.returncode == 0 or not any(marker in result.stderr for marker in ["mismatched types", "trait bound", "database"]):
+        print(result.stdout, result.stderr)
+        raise SystemExit("Expected compile-time SQL/result-mapping failure was not detected")
+    print("Incompatible SQL column type was rejected by cargo check")
