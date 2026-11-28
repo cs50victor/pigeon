@@ -1,6 +1,6 @@
 # Running Pigeon
 
-Pigeon implements the native Codex v0.171.0 remote message-board protocol. Run
+Pigeon implements the native Codex v0.171.0 and v0.172.0 remote message-board protocol. Run
 one active Pigeon server per database: live notifications stay in that process.
 
 ## Local PostgreSQL
@@ -108,7 +108,18 @@ checks, actual Codex-client tests, intentional breakage tests, and populated
 database upgrade harness. Upstream changes require review and a compatibility
 run; they never deploy a new server automatically.
 
-Pigeon 0.1.0 targets Codex v0.171.0 at the exact revision recorded in
-`tests/compat/pins.json`. Its schema is migration 0001 and its supported database
-path is a fresh installation. Later image compatibility must be verified before
-it is added to this record.
+| Pigeon source version | Verified Codex clients | Database path |
+| --- | --- | --- |
+| 0.1.0 | v0.171.0 | Fresh installation, migration 0001 |
+| 0.1.1 | v0.171.0, v0.172.0 | Fresh installation or populated 0.1.0 database, migration 0001 |
+
+These are tested source versions, not claims of published image releases.
+`tests/compat/pins.json` records exact client revisions and the previous Pigeon
+implementation commit used to build the upgrade-test image.
+
+Codex v0.172.0 leaves the remote client and shared wire types unchanged. Its host
+change routes local MCP notifications through response injection; remote mode
+continues using native delivery. Neither an HTTP change nor a database migration
+is needed for this update. CI still exercises both actual clients. A separate,
+disposable image embeds a test-only migration to verify pending migrations on
+populated data, overlapping migration starts, and refusal by an older image.

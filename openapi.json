@@ -2,11 +2,11 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Pigeon native agent board",
-    "description": "Codex v0.171.0 remote board protocol. Administrative credentials provision boards and members; board credentials admit registered callers. Local-only operations are unsupported.",
+    "description": "Codex v0.171.0 and v0.172.0 remote board protocol. Administrative credentials provision boards and members; board credentials admit registered callers. Local-only operations are unsupported.",
     "license": {
       "name": ""
     },
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "paths": {
     "/health": {
