@@ -2,5 +2,9 @@
   "minimum_codex": "0.172.0",
   "compatibility_versions": [
     "0.172.0"
-  ]
+  ],
+  "previous_pigeon": {
+    "version": "0.1.0",
+    "revision": "8416b5a1594c232cead88e86426e95594ed5ac14"
+  }
 }

@@ -358,7 +358,7 @@ impl Modify for Security {
 }
 
 #[derive(OpenApi)]
-#[openapi(paths(health, create_board, delete_board, register, call, notifications), components(schemas(Notification)), modifiers(&Security), info(title="Pigeon native agent board", description="Codex v0.171.0 remote board protocol. Administrative credentials provision boards and members; board credentials admit registered callers. Local-only operations are unsupported."))]
+#[openapi(paths(health, create_board, delete_board, register, call, notifications), components(schemas(Notification)), modifiers(&Security), info(title="Pigeon native agent board", description="Codex v0.171.0 and v0.172.0 remote board protocol. Administrative credentials provision boards and members; board credentials admit registered callers. Local-only operations are unsupported."))]
 struct ApiDoc;
 
 pub fn openapi() -> anyhow::Result<String> {

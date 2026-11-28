@@ -12,6 +12,7 @@ skipping assertions or weakening expectations.
 | Broken column type is rejected by the compiler | `scripts/ci.sh sql-negative` |
 | Startup, durable retries, concurrent migrations, failed/modified/future migrations | `tests/runtime.py` |
 | Real Codex client, access boundaries, Unicode search, pagination, subscriptions and SSE | `scripts/compat.sh` |
+| Actual populated image upgrades | `tests/image_upgrade.py` |
 | Existing migrations remain immutable | `scripts/migration_guard.py BASE_SHA` |
 
 Use a disposable PostgreSQL administrator connection as DATABASE_URL for runtime
@@ -64,6 +65,20 @@ validation uses a candidate built from the working tree without claiming a relea
 `tests/deployment.py` builds a disposable image and verifies Compose volume
 persistence, container replacement, a separately configured PostgreSQL URL, and
 database outage/recovery. It removes only its uniquely named test deployment.
-`scripts/upgrade.py --previous-binary PATH` checks a populated database across two
-actual server builds, including migration history, subscriptions, and retry IDs.
-The upgrade PR supplies the previous implementation revision to this harness.
+`tests/image_upgrade.py` builds the previous implementation from the full
+`previous_pigeon.revision` pin, then replaces its image with the working tree's
+image on the same PostgreSQL volume. It compares every durable production column,
+including credentials, subscriptions, timestamps, Unicode content, and retry IDs,
+and verifies reads, search, and retries through HTTP. The baseline is a committed
+implementation, not a previously published release.
+
+Because these client versions need no schema change, the harness builds a third,
+disposable image with `tests/fixtures/0002_upgrade_probe.sql`. It proves pending
+migration startup on populated data, rollback after a deliberate mid-migration
+failure, readiness after commit, coordination with a second migrator, and rejection
+by the older image without data loss. The fixture
+is outside `migrations/` and the production Docker context; it cannot ship in the
+normal image. Each run removes only its own containers, volume, network, and tags.
+
+`scripts/upgrade.py --previous-binary PATH` remains a faster binary-level smoke
+test; the CI release gate uses the real-image harness above.
