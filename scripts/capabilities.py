@@ -1,10 +1,22 @@
 """Review the board tools exposed by a released Codex binary, without source access."""
 
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tests/compat/capabilities.json"
+
+
+def baseline_for(codex=None):
+    codex = codex or os.environ["PIGEON_CODEX_VERSION"]
+    reviewed = json.loads(BASELINE.read_text())
+    target = tuple(map(int, codex.split(".")))
+    eligible = [v for v in reviewed if tuple(map(int, v.split("."))) <= target]
+    if not eligible:
+        raise ValueError("No reviewed capability baseline for this Codex release")
+    latest = max(eligible, key=lambda v: tuple(map(int, v.split("."))))
+    return reviewed[latest]
 
 
 def semantic(value):
@@ -46,7 +58,7 @@ def inspect_tools(tools, baseline):
 
 
 def check(tools, evidence):
-    baseline = json.loads(BASELINE.read_text())
+    baseline = baseline_for()
     actual, report = inspect_tools(tools, baseline)
     evidence.write_text(
         json.dumps({"tools": actual, "changes": report}, indent=2) + "\n"
@@ -57,8 +69,8 @@ def check(tools, evidence):
         )
 
 
-def check_coverage(exercised):
-    expected = json.loads(BASELINE.read_text())["board_tools"]
+def check_coverage(exercised, codex=None):
+    expected = baseline_for(codex)["board_tools"]
     missing = expected.keys() - exercised
     if missing:
         raise AssertionError(

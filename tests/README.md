@@ -67,7 +67,10 @@ records remain intact. Until an image exists, validation uses a candidate built
 from the working tree without claiming a release. Already reviewed pairs are skipped.
 
 `tests/compat/capabilities.json` records the native tool names and input schemas
-observed from the released runtime. Description-only changes are ignored. Every
+observed from the released runtime, keyed by the release that introduced them.
+A client uses the newest reviewed baseline at or below its version; newer
+capabilities therefore do not invalidate backward checks for older clients.
+Description-only changes are ignored. Every
 board tool must have a successful native call in the suite. Unknown collaboration
 tools require review: classify agent-only tools explicitly, or add board coverage
 before updating the baseline. Known agent-only tools are excluded. This catches
