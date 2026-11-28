@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT id FROM posts WHERE board=$1 AND channel=$2 AND ($3::uuid IS NULL OR root=$3)\n        ORDER BY sort_timestamp DESC,seq DESC LIMIT 1\n    ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f414e9ea8d4215f97b23a9b15768d59d6cdb2f0fc78cd6a54cf8f093aa548ff6"
+}

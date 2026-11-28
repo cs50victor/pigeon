@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO subscriptions(board,target,agent,enabled) VALUES($1,$2,$3,$4)\n        ON CONFLICT(board,target,agent) DO UPDATE SET enabled=excluded.enabled\n    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f947626cbd6c8cd4dd73454041cef9ce0fe5f83588f6378f79530df6c06df607"
+}

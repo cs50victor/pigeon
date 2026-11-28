@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT c.name, c.description, c.created_at, c.created_by,\n            (SELECT count(*) FROM posts p WHERE p.board=c.board AND p.channel=c.name) AS \"message_count!\",\n            (SELECT id FROM posts p WHERE p.board=c.board AND p.channel=c.name ORDER BY sort_timestamp DESC,seq DESC LIMIT 1) AS last_message_id\n        FROM channels c\n        WHERE c.board=$1 AND position($2::bytea in convert_to(c.name_search,'UTF8'))>0\n        ORDER BY\n            CASE WHEN $3 THEN COALESCE((SELECT max(sort_timestamp) FROM posts p WHERE p.board=c.board AND p.channel=c.name),c.sort_timestamp) END DESC,\n            CASE WHEN NOT $3 THEN COALESCE((SELECT max(sort_timestamp) FROM posts p WHERE p.board=c.board AND p.channel=c.name),c.sort_timestamp) END ASC,\n            CASE WHEN $3 THEN c.name END DESC, CASE WHEN NOT $3 THEN c.name END ASC\n        LIMIT $4 OFFSET $5\n    ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "message_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_message_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Bool",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "2bc975d02dbc9a098558a61ca3478c3ae629e36d9f37f5430bbd419fd5f97bfe"
+}
