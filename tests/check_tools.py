@@ -22,6 +22,8 @@ class Guards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             (root / "client").mkdir()
+            (root / "client/src").mkdir()
+            (root / "client/src/lib.rs").touch()
             (root / "Cargo.toml").write_text('[workspace]\nmembers = ["client"]\n[workspace.package]\nversion = "0.171.0"\n')
             (root / "client/Cargo.toml").write_text('[package]\nname = "client"\nversion.workspace = true\n')
             external = '\n[[package]]\nname = "external"\nversion = "0.0.0"\nsource = "registry+https://example.invalid"\nchecksum = "unchanged"\n'

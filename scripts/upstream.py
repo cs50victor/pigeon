@@ -6,6 +6,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 import tomllib
@@ -58,15 +59,11 @@ def changes(before, after):
 
 def repair_workspace_versions(root):
     """Release tags change workspace.version without updating path-package lock labels."""
-    workspace = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]
-    versions = {}
-    for pattern in workspace["members"]:
-        for member in root.glob(pattern):
-            package = tomllib.loads((member / "Cargo.toml").read_text())["package"]
-            version = package["version"]
-            if isinstance(version, dict) and version.get("workspace"):
-                version = workspace["package"]["version"]
-            versions[package["name"]] = version
+    # Cargo also includes implicit members reached through path dependencies.
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"], cwd=root
+    ))
+    versions = {package["name"]: package["version"] for package in metadata["packages"] if package["source"] is None}
     lockfile = root / "Cargo.lock"
     blocks = lockfile.read_text().split("[[package]]")
     for index in range(1, len(blocks)):
