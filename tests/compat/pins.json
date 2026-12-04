@@ -1,6 +1,7 @@
 {
   "compatibility_versions": [
-    "0.172.0"
+    "0.172.0",
+    "0.174.0"
   ],
   "minimum_codex": "0.172.0",
   "previous_pigeon": {
