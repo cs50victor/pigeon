@@ -4,5 +4,11 @@
     "aarch64-unknown-linux-musl": "sha256:0b99526c185a4425fe96a2214fb7b6a6a7f7c1471883b7afbebe97e15e83e79e",
     "x86_64-apple-darwin": "sha256:10a0972a1535206305e7b0ce2b096ddb4253542b4ac1599265b2d0c0898d278a",
     "x86_64-unknown-linux-musl": "sha256:a2342a8f7f68f088be30620ccfe9cb84162c93a6b56177855961cda3ed6be392"
+  },
+  "0.174.0": {
+    "aarch64-apple-darwin": "sha256:129aec211a2fcaffc7292fca4b7d9a413daa87b1cb562b83b31ed3058bb222d0",
+    "aarch64-unknown-linux-musl": "sha256:0e9d1672dababe7ff0acdb78126d44faefaba7481805e7f1adad6f96e371275f",
+    "x86_64-apple-darwin": "sha256:aa52912c59d71e6bfd61ec8af2b5da193a36a333fb54bb81cc2a51da45d5957c",
+    "x86_64-unknown-linux-musl": "sha256:f724403204e9c42ce4d4f7d4a3de15b1d7aadb267cd0dd86e1f8d6e6da54aca1"
   }
 }
