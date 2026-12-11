@@ -5,6 +5,10 @@
         "0.172.0": {
           "binary_sha256": "sha256:a2342a8f7f68f088be30620ccfe9cb84162c93a6b56177855961cda3ed6be392",
           "run_url": "https://github.com/cs50victor/pigeon/actions/runs/46181881962"
+        },
+        "0.177.0": {
+          "binary_sha256": "sha256:dfa7530b8deba80d4e05dae057230be59b29ba04bc6a3771c4414744b286e2d7",
+          "run_url": "https://github.com/cs50victor/pigeon/actions/runs/48700018895"
         }
       },
       "image": "ghcr.io/cs50victor/pigeon@sha256:d2c7b1da6ceb94623da9a9d612c6b43381c5778daecdf9a4af45124fe8001ad8",
