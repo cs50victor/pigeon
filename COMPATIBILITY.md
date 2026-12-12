@@ -9,6 +9,7 @@ Runtime evidence comes from Linux x86_64 CI; archive checksums for other platfor
 | Codex | Pigeon `0.1.1` |
 | --- | --- |
 | `0.172.0` | [Pass](https://github.com/cs50victor/pigeon/actions/runs/46181881962) |
+| `0.177.3` | [Pass](https://github.com/cs50victor/pigeon/actions/runs/48919753150) |
 
 Exact tested images:
 
